@@ -17,7 +17,13 @@ Each topic uses a native disclosure. Visitors can open one or several
 topics without scripts. The optional “Expand all” control opens the whole
 project list. The mobile drawing uses the same SVG as the desktop margin.
 
-The three featured projects come from the catalog. Each remaining experiment
+The featured project links come from the catalog. The short captions and
+evidence links live in [catalog.tsx](src/components/sections/catalog.tsx).
+The contribution selector in [patches.tsx](src/components/sections/patches.tsx)
+uses native radio buttons. Each merged change has a permanent link, such as
+`#pr-v-36276`. A direct visit reveals the relevant group.
+
+Each remaining experiment
 has a drawing in [sketches.tsx](src/components/sections/sketches.tsx).
 When you change the featured set, check the drawings and the counts in
 the export test. Keep explanations in the text so every result is readable
@@ -45,3 +51,18 @@ write their summaries before publishing.
 committing it there. Pages checks the exported indexes on each deployment.
 The same source serves the primary site and the older project URL. Each
 build derives its base path from the GitHub Actions repository name.
+
+## Testing the reading path
+
+With a local preview running and Playwright CLI available, use a fresh session.
+Replace the address below if the server is using a different port.
+
+```sh
+playwright-cli -s=portfolio-test open http://127.0.0.1:3000/
+playwright-cli -s=portfolio-test run-code "$(cat scripts/reading-path.js)"
+playwright-cli -s=portfolio-test close
+```
+
+The check exercises the contribution selector by keyboard, opens the index,
+measures common targets across four widths and four text sizes, and follows
+bookmarks into hidden content. Also inspect the normal motion by hand.
