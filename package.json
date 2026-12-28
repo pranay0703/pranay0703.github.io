@@ -10,6 +10,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource-variable/geist-mono": "6.0.1",
+    "@fontsource-variable/inter": "6.0.1",
     "framer-motion": "^12.38.0",
     "next": "16.2.1",
     "react": "19.2.4",
