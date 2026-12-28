@@ -1,6 +1,8 @@
-Inter and Geist Mono
+Inter, Newsreader and Geist Mono
 
 Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
+
+Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)
 
 Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)
 

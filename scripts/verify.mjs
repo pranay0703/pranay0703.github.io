@@ -52,8 +52,13 @@ assert.doesNotMatch(home, />Résumé</i);
 // Verify the short reading path separately from the complete index.
 const topics = [...home.matchAll(/<details class="topic" data-topic="([^"]+)">([\s\S]*?)<\/details>/g)];
 assert.equal(topics.length, catalog.groups.length + 2, "Every topic starts collapsed");
-const featured = [...home.matchAll(/<a class="pick" id="([^"]+)"/g)].map(match => match[1]);
+const featured = [...home.matchAll(/<article class="pick" id="([^"]+)"/g)].map(match => match[1]);
 assert.equal(featured.length, 3);
+checkPage("", [
+  `${user}/vstreamcheck/blob/main/examples/probe.v`,
+  `${lab}/tree/main/roundpanel/field`,
+  `${lab}/tree/main/scrapetwins/lighthouse`,
+]);
 const patchTags = home.match(/<a class="change"[^>]*>/g) ?? [];
 assert.equal(patchTags.length, prs.length);
 assert.equal(patchTags.filter(tag => !tag.includes("data-extra")).length, 3);

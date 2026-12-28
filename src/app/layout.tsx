@@ -12,6 +12,13 @@ const inter = localFont({
   weight: "100 900",
 });
 
+const newsreader = localFont({
+  src: "../../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-standard-normal.woff2",
+  variable: "--font-newsreader",
+  weight: "200 800",
+  adjustFontFallback: "Times New Roman",
+});
+
 const geistMono = localFont({
   src: "../../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2",
   variable: "--font-geist-mono",
@@ -29,7 +36,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${inter.variable} ${geistMono.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${inter.variable} ${geistMono.variable} ${newsreader.variable}`}>
       <body className="antialiased">
         <div className="sheet" id="home">
           <SiteHeader />

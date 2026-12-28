@@ -8,9 +8,24 @@ import { TopicMark } from "./topic-mark";
 type SectionProps = { standalone?: boolean };
 
 const picks = [
-  { id: "vstreamcheck", Figure: StreamFigure },
-  { id: "roundpanel", Figure: TreeFigure },
-  { id: "scrapetwins", Figure: IntervalFigure },
+  {
+    id: "vstreamcheck", Figure: StreamFigure,
+    title: "Four bugs in V’s readers",
+    story: "Feeding parsers one byte at a time reproduced four bugs I’d fixed in V’s standard library.",
+    proof: "Read the test code", path: "/blob/main/examples/probe.v",
+  },
+  {
+    id: "roundpanel", Figure: TreeFigure,
+    title: "12 ways to match NumPy",
+    story: "I tried different ways to add Mauna Loa’s monthly CO₂ readings. Twelve matched NumPy for all 32 years.",
+    proof: "Compare the sums", path: "/field",
+  },
+  {
+    id: "scrapetwins", Figure: IntervalFigure,
+    title: "Counting slow requests",
+    story: "298 of 945 requests took over 150 ms. The same counters and totals could put that count anywhere from 162 to 416.",
+    proof: "Check the counts", path: "/lighthouse",
+  },
 ];
 
 function selected(id: string) {
@@ -23,15 +38,18 @@ export function Highlights({ standalone }: SectionProps) {
     <section className="selection">
       <Title>Selected projects</Title>
       <div className="picks">
-        {picks.map(({ id, Figure }) => {
+        {picks.map(({ id, Figure, title, story, proof, path }) => {
           const project = projectIndex.find(p => p.id === id)!;
           return (
-            <a className="pick" id={id} href={project.href} key={id}>
-              <Figure />
-              <SmallFigure id={id} />
-              <h3>{project.title}</h3>
-              <p>{project.summary}</p>
-            </a>
+            <article className="pick" id={id} key={id}>
+              <a className="project" href={project.href} aria-label={`${title} on GitHub, ${id}`}>
+                <Figure />
+                <SmallFigure id={id} />
+                <h3>{title}</h3>
+              </a>
+              <p>{story}</p>
+              <a className="proof" href={project.href + path}>{proof}</a>
+            </article>
           );
         })}
       </div>

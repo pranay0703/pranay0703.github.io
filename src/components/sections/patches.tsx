@@ -13,12 +13,15 @@ export function OpenSource({ standalone = false }: { standalone?: boolean }) {
   return (
     <section className="chapter" id="open-source">
       <div className="section-title">
-        <Title>Open source</Title>
+        <div>
+          <Title>Open source</Title>
+          <p className="merge-note">Merged pull requests</p>
+        </div>
         <fieldset className="scope">
           <legend className="sr-only">Merged pull requests to display</legend>
           <label>
             <input type="radio" name="merges" value="selected" defaultChecked={!standalone} />
-            <span>Highlights</span>
+            <span>Selected</span>
           </label>
           <label>
             <input type="radio" name="merges" value="all" defaultChecked={standalone} />
