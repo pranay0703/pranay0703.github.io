@@ -64,10 +64,13 @@ export function trackIllustrations(root: HTMLElement) {
   }
   // Native disclosures remain usable without the optional bulk control.
   const button = root.parentElement!.querySelector<HTMLButtonElement>("[data-expand]")!;
+  const caption = button.querySelector("[data-caption]")!;
+  const ticks = button.querySelectorAll(".scale i");
   const topics = [...root.querySelectorAll("details")];
   const allOpen = () => topics.every(topic => topic.open);
   function sync() {
-    button.textContent = allOpen() ? "Collapse all" : "Expand all";
+    caption.textContent = allOpen() ? "Collapse all" : "Expand all";
+    ticks.forEach((tick, i) => tick.toggleAttribute("data-selected", topics[i].open));
     schedule();
   }
   function keepPlace(event: MouseEvent) {

@@ -288,13 +288,13 @@ summary:is(:hover,:focus-visible) .mark .ink { fill-opacity: .46; }
 .collection small { grid-column: 2; }
 a.entry:is(:hover,:focus-visible) h3 { text-decoration: underline; text-underline-offset: .22em; }
 .sources, .reach { border-top: 1px solid var(--rule); font-size: 1rem; padding-top: 14px; }
-.proof, [data-expand], .sources a, .reach a, .paper h3, .foot a {
+.proof, .sources a, .reach a, .paper h3, .foot a {
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb,currentColor 45%,white);
   text-underline-offset: .28em;
 }
-[data-expand] { cursor: pointer; font-size: 1rem; font-weight: 520; color: var(--link); min-height: 44px; }
-:is(.proof,[data-expand],.sources a,.reach a,.foot a,.paper h3):is(:hover,:focus-visible) { text-decoration-color: currentColor; }
+.action[hidden] { display: none; }
+:is(.proof,.sources a,.reach a,.foot a,.paper h3):is(:hover,:focus-visible) { text-decoration-color: currentColor; }
 .sources, .reach a { font-weight: 510; color: var(--link); }
 .sources { gap: 0 20px; padding-top: 8px; }
 .sources a, .reach a { padding: 10px 0; min-height: 44px; }

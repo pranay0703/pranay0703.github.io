@@ -104,7 +104,10 @@ export function ProjectList({ standalone }: SectionProps) {
     <section className="chapter" id="projects">
       <div className="section-title">
         <h2>More projects</h2>
-        <button type="button" data-expand="" hidden>Expand all</button>
+        <button className="action" type="button" data-expand="" hidden>
+          <Scale count={groups.length + 2} />
+          <span data-caption="">Expand all</span>
+        </button>
       </div>
       <Reading>
         {groups.map(({ id, name, items }) => {

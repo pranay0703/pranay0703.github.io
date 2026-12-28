@@ -41,6 +41,12 @@ async page => {
       await page.keyboard.press("Enter");
       check(await patches.count() === 3, "Could not return to selected fixes");
 
+      const topics = page.locator(".topic");
+      const scale = page.locator("[data-expand] i");
+      check(await scale.count() === await topics.count(), "Each topic needs a mark");
+      await topics.nth(2).locator("summary").click();
+      await page.waitForSelector("[data-expand] i:nth-child(3)[data-selected]", { state: "attached" });
+      check(await page.locator("[data-expand] i[data-selected]").count() === 1, "Only one topic is open");
       await page.locator("[data-expand]").click();
       check(await page.locator(".topic:not([open])").count() === 0, "Missing topic");
       for (const size of [16, 20, 24, 32]) {
