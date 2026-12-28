@@ -38,7 +38,7 @@
         {
           "slug": "roundpanel",
           "title": "The order of addition",
-          "summary": "How did NumPy group twelve numbers to add them up? Twelve different trees fit all 32 years of NOAA data."
+          "summary": "Twelve ways of adding the monthly CO₂ readings from Mauna Loa matched NumPy’s sums for all 32 years."
         },
         {
           "slug": "mergegrid",
@@ -99,8 +99,8 @@
       "items": [
         {
           "slug": "scrapetwins",
-          "title": "Latency across a restart",
-          "summary": "298 of 945 requests took over 150 ms. The simulated histograms and totals put the count anywhere from 162 to 416."
+          "title": "What the histogram missed",
+          "summary": "In four browser traces, 298 of 945 requests took over 150 ms. The histograms allowed as few as 162 or as many as 416."
         },
         {
           "slug": "stack_samples",

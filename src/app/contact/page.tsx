@@ -1,16 +1,7 @@
-import { Entry } from "@/components/sections/catalog";
-import { siteConfig } from "@/data/site";
+import { Contact } from "@/components/sections/catalog";
 
-export const metadata = { title: "Contact", description: siteConfig.availability };
+export const metadata = { title: "Contact" };
 
-export default function ContactPage() {
-  return (
-    <>
-      <header className="page-title">
-        <h1>Contact</h1>
-        <p>{siteConfig.availability} · {siteConfig.location}</p>
-      </header>
-      {siteConfig.links.map(({ href, label, note }) => <Entry key={href} href={href} title={label} summary={note} />)}
-    </>
-  );
+export default function Page() {
+  return <Contact standalone />;
 }
