@@ -1,0 +1,97 @@
+import { sectionJumps } from "./jumps";
+
+export const links = [
+  ["home", "Home"],
+  ["projects", "Projects"],
+  ["open-source", "Open source"],
+  ["resume", "Résumé"],
+  ["contact", "Contact"],
+];
+
+export function trackSections(header: HTMLElement, root: boolean) {
+  const stopJumps = sectionJumps();
+  const nav = header.querySelector("nav")!;
+  const tabs = [...nav.querySelectorAll("a")];
+  const sections = links.map(([id]) => document.getElementById(id));
+  const portrait = document.querySelector<SVGElement>(".identity .avatar");
+  const icon = nav.querySelector("svg")!;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let travel = 0;
+  let ratio = 1;
+  let last = -1;
+  let frame = 0;
+  let dock = -1;
+  let tabSizes: { x: number; width: number }[] = [];
+  let iconWidth = 0;
+
+  function update() {
+    frame = 0;
+    const y = Math.max(0, window.scrollY);
+    const line = header.offsetHeight + 64;
+    const end = y + innerHeight >= document.documentElement.scrollHeight - 2;
+    const index = root
+      ? end ? links.length - 1 : Math.max(0, sections.findLastIndex(s => s && s.getBoundingClientRect().top <= line))
+      : sections.findIndex((s, i) => i > 0 && s);
+
+    // Hand off the portrait when both centers coincide. No layout changes on scroll.
+    const previousDock = dock;
+    if (portrait && travel > 0) {
+      const t = reduced.matches ? 0 : Math.min(1, y / travel);
+      if (dock !== t) {
+        dock = t;
+        const eased = t * t * (3 - 2 * t);
+        portrait.style.transform = reduced.matches ? "" : `scale(${1 - (1 - ratio) * eased})`;
+        portrait.style.visibility = t === 1 ? "hidden" : "";
+        header.style.setProperty("--label", String(Math.min(1, Math.max(0, (.82 - t) / .26))));
+        header.toggleAttribute("data-docked", t === 1);
+      }
+    }
+    header.toggleAttribute("data-scrolled", y > 2);
+    if (index < 0 || (index === last && (index !== 0 || previousDock === dock))) return;
+    if (index !== last) {
+      const tab = tabs[index];
+      tabs[last]?.removeAttribute("aria-current");
+      tab.setAttribute("aria-current", "location");
+      last = index;
+    }
+    const { x, width } = tabSizes[index];
+    const rail = index === 0 ? width + (iconWidth - width) * dock : width;
+    nav.style.setProperty("--rail", `translateX(${x}px) scaleX(${rail})`);
+  }
+
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(update);
+  }
+  function measure() {
+    tabSizes = tabs.map(tab => ({ x: tab.offsetLeft, width: tab.offsetWidth }));
+    iconWidth = icon.clientWidth;
+    if (portrait) {
+      portrait.toggleAttribute("data-moving", !reduced.matches);
+      const size = portrait.clientWidth;
+      const box = portrait.getBoundingClientRect();
+      travel = box.top + box.height / 2
+        + window.scrollY - header.offsetHeight / 2;
+      ratio = iconWidth / size;
+    }
+    last = dock = -1;
+    tabs.forEach(a => a.removeAttribute("aria-current"));
+    schedule();
+  }
+  const resize = new ResizeObserver(measure);
+  resize.observe(header);
+  resize.observe(document.body);
+  if (portrait) resize.observe(portrait);
+  tabs.forEach(tab => resize.observe(tab));
+  measure();
+  window.addEventListener("scroll", schedule, { passive: true });
+  reduced.addEventListener("change", measure);
+  return () => {
+    stopJumps();
+    cancelAnimationFrame(frame);
+    header.removeAttribute("data-docked");
+    header.style.removeProperty("--label");
+    resize.disconnect();
+    window.removeEventListener("scroll", schedule);
+    reduced.removeEventListener("change", measure);
+  };
+}

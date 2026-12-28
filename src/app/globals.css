@@ -19,6 +19,7 @@
 @media (prefers-reduced-motion: no-preference) {
   :root { scroll-behavior: smooth; }
 }
+:root { overflow-x: clip; }
 body { color: var(--ink); background: white; font-family: var(--font-inter), sans-serif; }
 ::selection { background: #d6e3ff; }
 :focus-visible { outline: 2px solid var(--link); outline-offset: 4px; border-radius: 2px; }
@@ -84,10 +85,10 @@ body { color: var(--ink); background: white; font-family: var(--font-inter), san
   width: 88px;
   height: 88px;
   position: relative;
-  z-index: 6;
   transform-origin: left center;
   pointer-events: none;
 }
+.identity .avatar[data-moving] { z-index: 6; }
 .identity h1 {
   font-size: clamp(2rem,4.2vw,2.8rem);
   line-height: 1.12;
@@ -105,6 +106,7 @@ main > :first-child:not(.identity) { margin-top: 56px; }
 .section-title, .selection > :first-child { margin-bottom: 20px; }
 .section-title { align-items: baseline; gap: 14px; flex-wrap: wrap; }
 .section-title nav { gap: 20px; }
+.merged { margin-right: auto; color: var(--muted); font-size: 14px; letter-spacing: -.015em; }
 .section-title a, .resource, .foot a { text-decoration: underline; text-decoration-color: #c9cfd7; text-underline-offset: .28em; }
 .section-title a:hover, .resource:hover, .foot a:hover { text-decoration-color: currentColor; }
 .picks { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--gap); }
@@ -191,6 +193,8 @@ small { display: block; margin-top: 7px; }
   .pick h3 { font-size: 18px; margin: 13px 0 4px; }
   .section-title a, .resource { font-size: 13px; }
   .section-title { row-gap: 10px; }
+  #open-source .section-title h2, #open-source .section-title h1 { width: 100%; }
+  .merged { font-size: 13px; }
   .address strong { font-size: 14px; }
 }
 @media (max-width: 365px) {
@@ -200,7 +204,7 @@ small { display: block; margin-top: 7px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-  .identity .avatar { z-index: auto; }
+  .identity .avatar[data-moving] { z-index: auto; }
 }
 
 /* The diagram stays at the reader's shoulder until its final row passes. */
@@ -253,9 +257,9 @@ a.entry:is(:hover,:focus-visible) h4 { text-decoration: underline; text-underlin
 @keyframes span { from { transform: scaleX(.04); } }
 @keyframes read { from { opacity: 0; transform: translateY(-9px); } }
 .pick :is(.sum,.total,.bounds) { transform-box: fill-box; transform-origin: center; }
-.pick:is(:hover,:focus-visible) .byte { animation: byte 300ms var(--ease) both; }
-.stream g:nth-of-type(2) .byte { animation-delay: 80ms !important; }
-.stream g:nth-of-type(3) .byte { animation-delay: 160ms !important; }
+.pick:is(:hover,:focus-visible) .byte { animation: byte 300ms var(--delay,0ms) var(--ease) both; }
+.stream g:nth-of-type(2) .byte { --delay: 80ms; }
+.stream g:nth-of-type(3) .byte { --delay: 160ms; }
 .pick:is(:hover,:focus-visible) .sum { animation: branch 270ms var(--ease); }
 .pick:is(:hover,:focus-visible) .total { animation: branch 300ms 125ms var(--ease) both; }
 .pick:is(:hover,:focus-visible) .bounds { animation: span 390ms var(--ease); }
@@ -277,6 +281,7 @@ a.entry:is(:hover,:focus-visible) h4 { text-decoration: underline; text-underlin
     justify-content: space-between;
     gap: 12px;
     background: white;
+    box-shadow: -14px 0 white, 14px 0 white;
     margin-block: -12px;
     padding-block: 12px;
     position: sticky;
@@ -291,3 +296,17 @@ a.entry:is(:hover,:focus-visible) h4 { text-decoration: underline; text-underlin
 @media (max-height: 520px) {
   .plate { position: static; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-jump] { scroll-behavior: auto; --drift: 22px; }
+  :root[data-jump="up"] { --drift: -22px; }
+  :root[data-jump] .mast { view-transition-name: navigation; }
+  :root[data-jump] .mast::before { background: white; }
+  ::view-transition-group(navigation) { animation: none; }
+  ::view-transition-old(navigation) { display: none; }
+  ::view-transition-new(navigation) { animation: none; }
+  ::view-transition-old(root) { animation: depart 135ms ease-out both; }
+  ::view-transition-new(root) { animation: arrive 290ms 110ms var(--ease) both; }
+}
+@keyframes depart { to { opacity: 0; transform: translateY(calc(-1 * var(--drift))); } }
+@keyframes arrive { from { opacity: 0; transform: translateY(var(--drift)); } }
