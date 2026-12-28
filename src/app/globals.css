@@ -202,3 +202,92 @@ small { display: block; margin-top: 7px; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .identity .avatar { z-index: auto; }
 }
+
+/* The diagram stays at the reader's shoulder until its final row passes. */
+#storage { --accent: #4258a6; --paper: #edf1ff; }
+#releases { --accent: #8e4331; --paper: #fcefe8; }
+#timing { --accent: #086d61; --paper: #e5f5f1; }
+#measurements { --accent: #7045a4; --paper: #f3edfc; }
+.plate .figure {
+  display: grid;
+  overflow: hidden;
+  color: var(--accent);
+  margin-top: 18px;
+}
+.sketch {
+  grid-area: 1/1;
+  width: 100%;
+  opacity: 0;
+  transform: translateY(-5px);
+  transition: opacity 120ms ease, transform 180ms ease;
+}
+.sketch[data-view] {
+  opacity: 1;
+  transform: none;
+  transition: opacity 220ms 70ms ease, transform 340ms var(--ease);
+}
+.sketch[data-view] ~ .sketch { transform: translateY(6px); }
+.sketch[data-view] .pulse { animation: settle 420ms 80ms var(--ease) both; }
+.plate text { font-size: 17px; }
+.experiments .entry { position: relative; }
+.experiments .entry::before {
+  content: "";
+  position: absolute;
+  left: -16px;
+  top: 20px;
+  height: 19px;
+  width: 2px;
+  background: var(--accent);
+  border-radius: 1px;
+  transform: scaleY(0);
+  transition: transform 210ms var(--ease);
+}
+.experiments .entry:first-child::before { top: 2px; }
+.experiments .entry[data-view]::before { transform: scaleY(1); }
+.experiments .entry[data-view] h4 { color: var(--accent); }
+.entry h4, .change p, .change span { transition: color 160ms ease; }
+a.entry:is(:hover,:focus-visible) h4 { text-decoration: underline; text-underline-offset: .22em; }
+@keyframes settle { from { opacity: .2; transform: translateY(4px); } }
+@keyframes byte { from { opacity: .1; transform: translateX(-9px); } }
+@keyframes branch { from { transform: scale(.3); } }
+@keyframes span { from { transform: scaleX(.04); } }
+@keyframes read { from { opacity: 0; transform: translateY(-9px); } }
+.pick :is(.sum,.total,.bounds) { transform-box: fill-box; transform-origin: center; }
+.pick:is(:hover,:focus-visible) .byte { animation: byte 300ms var(--ease) both; }
+.stream g:nth-of-type(2) .byte { animation-delay: 80ms !important; }
+.stream g:nth-of-type(3) .byte { animation-delay: 160ms !important; }
+.pick:is(:hover,:focus-visible) .sum { animation: branch 270ms var(--ease); }
+.pick:is(:hover,:focus-visible) .total { animation: branch 300ms 125ms var(--ease) both; }
+.pick:is(:hover,:focus-visible) .bounds { animation: span 390ms var(--ease); }
+.pick:is(:hover,:focus-visible) .reading { animation: read 300ms 170ms var(--ease) both; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .pick .figure, .plate .figure {
+      animation: place linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 85%;
+    }
+  }
+}
+@keyframes place { from { opacity: .45; transform: translateY(10px) scale(.98); } }
+@media (max-width: 760px) {
+  .plate {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: white;
+    margin-block: -12px;
+    padding-block: 12px;
+    position: sticky;
+    top: var(--mast);
+    z-index: 2;
+  }
+  .plate .figure { width: clamp(146px,46%,188px); flex: none; margin: 0; border-radius: 9px; }
+  .plate h3 { overflow-wrap: anywhere; text-wrap: balance; }
+  .experiments .entry::before { left: -10px; top: 17px; }
+  .experiments .entry { scroll-margin-top: 116px; }
+}
+@media (max-height: 520px) {
+  .plate { position: static; }
+}

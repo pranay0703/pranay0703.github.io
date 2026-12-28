@@ -1,3 +1,5 @@
+import { Reading } from "./reading";
+import { Sketch } from "./sketches";
 import { contributions, changes, groups, lab, profile, projectIndex, projects } from "@/data/github";
 import { hackathon, resumeEducation, resumeExperience, resumeProjects, resumePublications, resumeTechnicalSkills } from "@/data/resume";
 import { siteConfig } from "@/data/site";
@@ -42,21 +44,29 @@ export function ProjectList({ standalone }: SectionProps) {
             <a href={`${lab}/blob/main/benchmarks/RESULTS.md`}>Benchmarks</a>
           </nav>
         </div>
-        {groups.map(({ id, name, items }) => (
-          <section className="group experiments" key={id} id={id}>
-            <div className="plate">
-              <h3>{name}</h3>
-            </div>
-            <div className="entries">
-              {items.filter(item => !selected(item.slug)).map(({ slug, title, summary }) => (
-                <a key={slug} className="entry" href={`${lab}/tree/main/${slug}`}>
-                  <h4>{title}</h4>
-                  <p>{summary}</p>
-                </a>
-              ))}
-            </div>
-          </section>
-        ))}
+        <Reading>
+          {groups.map(({ id, name, items }) => {
+            const rows = items.filter(item => !selected(item.slug));
+            return (
+              <section className="group experiments" key={id} id={id}>
+                <div className="plate">
+                  <h3>{name}</h3>
+                  <div className="figure">
+                    {rows.map(({ slug }, i) => <Sketch key={slug} id={slug} index={i} />)}
+                  </div>
+                </div>
+                <div className="entries">
+                  {rows.map(({ slug, title, summary }, i) => (
+                    <a key={slug} className="entry" data-view={i === 0 ? "" : undefined} href={`${lab}/tree/main/${slug}`}>
+                      <h4>{title}</h4>
+                      <p>{summary}</p>
+                    </a>
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+        </Reading>
         <section className="group" id="repositories">
           <h3>Other repositories</h3>
           <div>
@@ -96,6 +106,7 @@ export function OpenSource({ standalone }: SectionProps) {
     <section className="chapter" id="open-source">
       <div className="section-title">
         <Title>Open source</Title>
+        <span className="merged">{changes.length} merged pull requests</span>
         <a href="https://github.com/search?q=author%3Apranay0703+is%3Apr+is%3Aopen+is%3Apublic&type=pullrequests">Open pull requests</a>
       </div>
       {contributions.map(({ repo, name }) => (

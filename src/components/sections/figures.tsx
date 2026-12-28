@@ -1,14 +1,16 @@
-// Small, static illustrations. The accompanying text carries each result.
+// Each illustration reads in the order its operation runs. The accompanying text carries each result.
 export function StreamFigure() {
   return (
     <svg className="figure stream" viewBox="0 0 320 156" aria-hidden="true">
       <path d="M26 78H294" stroke="currentColor" strokeDasharray="3 4" />
       {[0, 1, 2, 3, 4, 5].map(i => (
         <g key={i} transform={`translate(${41 + 41 * i} 60)`}>
-          <rect width="33" height="36" rx="5" stroke="currentColor" strokeDasharray={i > 2 ? "3 3" : undefined}
-            fill={i < 2 ? "currentColor" : "var(--paper)"} opacity={i > 2 ? 0.48 : 1} />
-          {i < 2 && <text x="16.5" y="23" fill="white">{i ? "b" : "a"}</text>}
-          {i === 2 && <path d="M11 12l11 12m0-12L11 24" stroke="currentColor" strokeWidth="2" />}
+          <g className={i < 3 ? "byte" : undefined}>
+            <rect width="33" height="36" rx="5" stroke="currentColor" strokeDasharray={i > 2 ? "3 3" : undefined}
+              fill={i < 2 ? "currentColor" : "var(--paper)"} opacity={i > 2 ? 0.48 : 1} />
+            {i < 2 && <text x="16.5" y="23" fill="white">{i ? "b" : "a"}</text>}
+            {i === 2 && <path d="M11 12l11 12m0-12L11 24" stroke="currentColor" strokeWidth="2" />}
+          </g>
         </g>
       ))}
       <path d="M41 51v-5h74v5M139.5 101v10" stroke="currentColor" fill="none" />
@@ -29,7 +31,7 @@ export function TreeFigure() {
               stroke="currentColor" strokeWidth="1.6" fill="none" />
             {[[0,0],[-22,38]].map(([x,y]) => (
               <g key={x} transform={`translate(${x} ${y})`}>
-                <circle r="11" fill="currentColor" />
+                <circle className={y ? "sum" : "total"} r="11" fill="currentColor" />
                 <path d="M-5 0h10M0-5V5" stroke="white" strokeWidth="1.6" />
               </g>
             ))}
@@ -52,11 +54,15 @@ export function IntervalFigure() {
       {Array.from({length: 31}, (_, i) => (
         <path key={i} d={`M${40+i*8} 94v${i%5 ? 4 : 8}`} stroke="currentColor" opacity=".4" />
       ))}
-      <path d="M42 81H278" stroke="currentColor" strokeWidth="9" opacity=".22" />
-      <path d="M42 71v20M278 71v20M42 81H278" stroke="currentColor" strokeWidth="1.7" />
-      <path d={`M${actual} 51V81`} stroke="currentColor" strokeDasharray="3 2" />
-      <circle cx={actual} cy="81" r="7" fill="currentColor" stroke="var(--paper)" strokeWidth="2" />
-      <text x={actual} y="41">298 observed</text>
+      <g className="bounds">
+        <path d="M42 81H278" stroke="currentColor" strokeWidth="9" opacity=".22" />
+        <path d="M42 71v20M278 71v20M42 81H278" stroke="currentColor" strokeWidth="1.7" />
+      </g>
+      <g className="reading">
+        <path d={`M${actual} 51V81`} stroke="currentColor" strokeDasharray="3 2" />
+        <circle cx={actual} cy="81" r="7" fill="currentColor" stroke="var(--paper)" strokeWidth="2" />
+        <text x={actual} y="41">298 observed</text>
+      </g>
       <text x="42" y="120">162</text>
       <text x="278" y="120">416</text>
     </svg>
