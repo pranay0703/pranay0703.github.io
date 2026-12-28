@@ -1,6 +1,6 @@
 // Run after the static export. A missing entry must fail before Pages deploys.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 
 const catalog = JSON.parse(readFileSync("src/data/catalog.json", "utf8"));
@@ -21,6 +21,19 @@ function checkPage(route, expected) {
   for (const fragment of links.filter(url => url.startsWith("#"))) {
     assert.ok(html.includes(`id="${fragment.slice(1)}"`), `Missing ${route}/${fragment}`);
   }
+}
+
+// External link markers used to come from both the HTML and a CSS pseudo-element.
+const home = readFileSync("out/index.html", "utf8");
+const identity = home.match(/<header class="identity">([\s\S]*?)<\/header>/)?.[1];
+assert.ok(identity, "Missing name in the homepage header");
+const heading = identity.match(/<h1>([^<]+)<\/h1>/)?.[1];
+assert.ok(heading, "Expected a name heading");
+assert.equal(identity.replace(/<[^>]+>/g, "").trim(), heading, "Keep the header to the name alone");
+for (const file of readdirSync("out", { recursive: true })) {
+  if (!/\.(css|html)$/.test(file)) continue;
+  const text = readFileSync(`out/${file}`, "utf8");
+  assert.doesNotMatch(text, /\u2197|\\0{0,2}2197|&#(?:8599|x2197);|&nearr;/i, file);
 }
 
 const labLinks = experiments.map(slug => `${lab}/tree/main/${slug}`);
