@@ -11,19 +11,19 @@ const picks = [
   {
     id: "vstreamcheck", Figure: StreamFigure,
     title: "Four bugs in V’s readers",
-    story: "Feeding parsers one byte at a time reproduced four bugs I’d fixed in V’s standard library.",
+    story: "I reproduced four bugs I’d fixed in V’s standard library by feeding its parsers one byte at a time.",
     proof: "Read the test code", path: "/blob/main/examples/probe.v",
   },
   {
     id: "roundpanel", Figure: TreeFigure,
     title: "12 ways to match NumPy",
-    story: "I tried different ways to add Mauna Loa’s monthly CO₂ readings. Twelve matched NumPy for all 32 years.",
+    story: "Of 58,786 ways to group a year’s monthly CO₂ readings, only 12 matched NumPy across all 32 years.",
     proof: "Compare the sums", path: "/field",
   },
   {
     id: "scrapetwins", Figure: IntervalFigure,
     title: "Counting slow requests",
-    story: "298 of 945 requests took over 150 ms. The same counters and totals could put that count anywhere from 162 to 416.",
+    story: "298 of 945 requests took over 150 ms. The same counters and totals fit as few as 162 or as many as 416.",
     proof: "Check the counts", path: "/lighthouse",
   },
 ];

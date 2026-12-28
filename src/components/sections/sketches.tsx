@@ -13,12 +13,12 @@ function Label({ x, y, children }: { x: number; y: number; children: ReactNode }
 function Fork({ left, right, source }: { left: string; right: string; source: string }) {
   return (
     <>
-      <Label x={74} y={84}>{source}</Label>
+      <Label x={62} y={85}>{source}</Label>
       <path d="M118 78C162 78 148 44 196 44M118 78C162 78 148 112 196 112" />
       <Dot x={118} y={78} r={4} />
       <g className="pulse">
         <Dot x={196} y={44} r={4} /><Dot x={196} y={112} r={4} hollow />
-        <Label x={246} y={50}>{left}</Label><Label x={246} y={118}>{right}</Label>
+        <Label x={255} y={50}>{left}</Label><Label x={255} y={118}>{right}</Label>
       </g>
     </>
   );
@@ -29,7 +29,7 @@ function sketch(id: string) {
     case "cutledger":
       return ["draft","review","live"].map((table, row) => (
         <g key={table} transform={`translate(0 ${42+row*36})`}>
-          <Label x={72} y={5}>{table}</Label>
+          <Label x={72} y={7}>{table}</Label>
           <path d="M132 0H266" opacity=".36" />
           {[0,1,2].map(col => (
             <g className={col === [1,2,0][row] ? "" : "pulse"} key={col}>
@@ -83,7 +83,7 @@ function sketch(id: string) {
         <g key={total} transform={`translate(42 ${35+i*65})`}>
           <rect width={payload/32} height="20" rx="3" fill="currentColor" opacity=".68"/>
           <rect className="pulse" x={payload/32} width={(total-payload)/32} height="20" rx="2" />
-          <Label x={208} y={16}>{total}</Label>
+          <Label x={212} y={16}>{total}</Label>
         </g>
       ));
     case "intenttags":

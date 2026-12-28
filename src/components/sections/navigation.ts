@@ -17,6 +17,13 @@ export function trackSections(header: HTMLElement, root: boolean) {
     archive.checked = true;
     target.scrollIntoView({ behavior: "instant" });
   }
+  const source = archive?.closest("section");
+  function returnToHighlights() {
+    if (!archive?.checked && source && source.getBoundingClientRect().top < header.offsetHeight) {
+      source.scrollIntoView({ behavior: "instant" });
+    }
+  }
+  source?.addEventListener("change", returnToHighlights);
   revealPatch();
   window.addEventListener("hashchange", revealPatch);
   const nav = header.querySelector("nav")!;
@@ -79,6 +86,7 @@ export function trackSections(header: HTMLElement, root: boolean) {
     if (!frame) frame = requestAnimationFrame(update);
   }
   function measure() {
+    document.documentElement.style.setProperty("--mast", header.offsetHeight + "px");
     tabSizes = tabs.map(tab => ({ x: tab.offsetLeft, width: tab.offsetWidth }));
     iconWidth = icon.clientWidth;
     if (portrait) {
@@ -104,6 +112,8 @@ export function trackSections(header: HTMLElement, root: boolean) {
   reduced.addEventListener("change", measure);
   return () => {
     stopJumps();
+    source?.removeEventListener("change", returnToHighlights);
+    document.documentElement.style.removeProperty("--mast");
     window.removeEventListener("hashchange", revealPatch);
     cancelAnimationFrame(frame);
     header.removeAttribute("data-docked");
