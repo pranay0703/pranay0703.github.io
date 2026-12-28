@@ -14,6 +14,24 @@ async page => {
       await page.waitForSelector(".mast [aria-current]");
       await page.evaluate(() => document.fonts.ready);
 
+      const playback = page.locator(".playback");
+      check(!await playback.isVisible(), "Motion control visible with reduced motion");
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.locator(".selection").scrollIntoViewIfNeeded();
+      await page.waitForSelector(".selection[data-running]");
+      const moving = () => page.locator(".project .figure:visible").evaluateAll(drawings =>
+        drawings.filter(el => el.getAnimations({ subtree: true }).some(animation =>
+          animation.effect.getTiming().iterations === Infinity && animation.playState === "running"
+        )).length
+      );
+      check(await moving() === 3, "All three drawings must move");
+      await playback.press("Space");
+      check(await moving() === 0, "Pause must stop all three drawings");
+      await playback.press("Enter");
+      check(await moving() === 3, "Play must restart all three drawings");
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      check(await moving() === 0, "Motion preference change was ignored");
+
       const patches = page.locator(".change:visible");
       const toggle = page.locator(".scope");
       check(await patches.count() === 3, "Expected three featured fixes");

@@ -89,7 +89,7 @@ body { color: var(--ink); background: white; font-family: var(--font-inter), san
   pointer-events: none;
 }
 .identity .avatar[data-moving] { z-index: 6; }
-.identity h1, .selection > :is(h1,h2), .section-title :is(h1,h2) {
+.identity h1, .section-title :is(h1,h2) {
   font-family: var(--font-newsreader), Georgia, serif;
   font-weight: 500;
   letter-spacing: -.032em;
@@ -102,7 +102,7 @@ body { color: var(--ink); background: white; font-family: var(--font-inter), san
   text-wrap: balance;
 }
 main > :first-child:not(.identity) { margin-top: 56px; }
-.selection > :is(h1,h2), .section-title :is(h1,h2) { font-size: 2.125rem; }
+.section-title :is(h1,h2) { font-size: 2.125rem; }
 .selection > :first-child { margin-bottom: 16px; }
 .section-title { align-items: center; gap: 14px; flex-wrap: wrap; }
 .picks { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--gap); }
@@ -192,6 +192,7 @@ dt, .entry h3, .bio h3, .repository h3, .topic-name {
   transform-origin: bottom;
   opacity: .33;
   transition: transform 220ms var(--ease), opacity 220ms;
+  transition-delay: calc(var(--index) * 14ms);
 }
 .scope[aria-expanded=true] i, .scale i[data-selected] { transform: none; opacity: 1; }
 .scope[aria-expanded=false] .when-open, .scope[aria-expanded=true] .when-closed { display: none; }
@@ -343,7 +344,7 @@ a.entry:is(:hover,:focus-visible) h3 { text-decoration: underline; text-underlin
   .identity .avatar { width: 64px; height: 64px; }
   .mast { font-size: .9375rem; }
   .mast nav { gap: 16px; }
-  .selection > :is(h1,h2), .section-title :is(h1,h2) { font-size: 1.8125rem; }
+  .section-title :is(h1,h2) { font-size: 1.8125rem; }
   .picks { grid-template-columns: 1fr; row-gap: 16px; }
   .pick { display: block; position: relative; --art: 36%; padding-left: calc(var(--art) + 18px); }
   .project { display: flex; align-items: center; min-height: 44px; margin-block: -6px 0; }
@@ -398,7 +399,7 @@ a.entry:is(:hover,:focus-visible) h3 { text-decoration: underline; text-underlin
   .selection > :first-child { margin-bottom: 12px; }
   .pick h3 { font-size: 1.1875rem; }
   .pick p { line-height: 1.45; }
-  .section-title :is(h1,h2), .selection > :is(h1,h2) { font-size: 1.75rem; }
+  .section-title :is(h1,h2) { font-size: 1.75rem; }
   .topic summary { grid-template-columns: 51px 1fr auto 14px; column-gap: 11px; }
   .topic-name { font-size: 1.0625rem; }
 }
@@ -459,19 +460,7 @@ a.entry:is(:hover,:focus-visible) h3 { text-decoration: underline; text-underlin
 .experiments .entry[data-view] h3 { color: var(--accent); }
 .entry h3, .repository h3, .change span { transition: color 160ms ease; }
 @keyframes settle { from { opacity: .2; transform: translateY(4px); } }
-@keyframes byte { from { opacity: .1; transform: translateX(-9px); } }
-@keyframes branch { from { transform: scale(.3); } }
-@keyframes span { from { transform: scaleX(.04); } }
-@keyframes read { from { opacity: 0; transform: translateY(-9px); } }
-.pick :is(.sum,.total,.bounds) { transform-box: fill-box; transform-origin: center; }
 .project:is(:hover,:focus-visible) h3 { text-decoration: underline; text-underline-offset: .2em; }
-.project:is(:hover,:focus-visible) .byte { animation: byte 300ms var(--delay,0ms) var(--ease) both; }
-.stream g:nth-of-type(2) .byte { --delay: 80ms; }
-.stream g:nth-of-type(3) .byte { --delay: 160ms; }
-.project:is(:hover,:focus-visible) .sum { animation: branch 270ms var(--ease); }
-.project:is(:hover,:focus-visible) .total { animation: branch 300ms 125ms var(--ease) both; }
-.project:is(:hover,:focus-visible) .bounds { animation: span 390ms var(--ease); }
-.project:is(:hover,:focus-visible) .reading { animation: read 300ms 170ms var(--ease) both; }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .pick .figure, .plate .figure {

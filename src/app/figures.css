@@ -1,0 +1,66 @@
+/* The three drawings share one eight-second cycle. A still frame leaves
+   every value in place, including before hydration and with reduced motion. */
+.playback { display: none; }
+.playback[data-paused] .when-playing, .playback:not([data-paused]) .when-paused { display: none; }
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .playback { display: inline-flex; }
+  .selection { --state: paused; }
+  .selection[data-running] { --state: running; }
+  .selection:not(:has([data-paused])) :is(.scale i,.byte,.fault,.trace,.sum,.total,.sweep,.echo) {
+    animation: var(--sequence) 8s var(--pace,var(--ease)) var(--start,0s) infinite;
+    animation-play-state: var(--state);
+  }
+  .playback i {
+    --sequence: tick;
+    --start: calc(var(--index) * 8s / 12);
+  }
+
+  .stream .byte { --sequence: arrive-byte; }
+  .stream g:nth-of-type(2) .byte { --start: .43s; }
+  .stream g:nth-of-type(3) .byte { --start: .86s; }
+  .stream .fault { --sequence: read-failure; }
+
+  .tree .trace { --sequence: trace-path; --pace: linear; stroke-dasharray: .24 1; }
+  .tree .first { --start: 2.1s; }
+  .tree .sum { --sequence: add; --start: 2.62s; }
+  .tree .second { --start: 3s; }
+  .tree .total { --sequence: add; --start: 3.52s; }
+  .pick :is(.sum,.total,.echo,.fault) { transform-box: fill-box; transform-origin: center; }
+
+  .range .sweep { --sequence: extent; stroke-dasharray: 1; }
+  .range .echo { --sequence: mark-count; }
+}
+@keyframes tick {
+  0%, 14%, 100% { transform: scaleY(.42); opacity: .33; }
+  4% { transform: none; opacity: 1; }
+}
+@keyframes arrive-byte {
+  0%, 11%, 100% { opacity: 1; transform: none; }
+  3% { opacity: .92; transform: translateY(-5px); }
+  7% { opacity: 1; transform: translateY(1px); }
+}
+@keyframes read-failure {
+  0%, 16% { opacity: 0; transform: none; }
+  17% { opacity: .9; }
+  26%, 100% { opacity: 0; transform: scale(1.45); }
+}
+@keyframes trace-path {
+  0% { stroke-dashoffset: .24; opacity: 0; }
+  2%, 7% { opacity: 1; }
+  10%, 100% { stroke-dashoffset: -1; opacity: 0; }
+}
+@keyframes add {
+  0%, 10%, 100% { transform: none; }
+  4% { transform: scale(1.35); }
+}
+@keyframes extent {
+  0%, 55% { stroke-dashoffset: 1; opacity: 0; }
+  58% { opacity: .6; }
+  73% { stroke-dashoffset: 0; opacity: .6; }
+  86%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes mark-count {
+  0%, 72% { transform: none; opacity: 0; }
+  74% { opacity: .85; }
+  87%, 100% { transform: scale(2.4); opacity: 0; }
+}

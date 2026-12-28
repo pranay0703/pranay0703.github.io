@@ -5,6 +5,7 @@ import { SiteHeader, SiteFooter } from "@/components/sections/site-header";
 import { siteConfig } from "@/data/site";
 
 import "./globals.css";
+import "./figures.css";
 
 const inter = localFont({
   src: "../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",

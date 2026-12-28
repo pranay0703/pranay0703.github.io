@@ -19,12 +19,22 @@ project list. The mobile drawing uses the same SVG as the desktop margin.
 
 The featured project links come from the catalog. The short captions and
 evidence links live in [catalog.tsx](src/components/sections/catalog.tsx).
-The contribution selector in [patches.tsx](src/components/sections/patches.tsx)
-uses native radio buttons. Each merged change has a permanent link, such as
-`#pr-v-36276`. A direct visit reveals the relevant group.
+The three SVGs share an eight-second sequence in [figures.css](src/app/figures.css).
+Pause restores the still diagrams. The sequence sleeps outside the viewport
+and stays off when the reader requests reduced motion. The diagram captions
+and project links work in every state.
 
-Each remaining experiment
-has a drawing in [sketches.tsx](src/components/sections/sketches.tsx).
+The [contribution list](src/components/sections/patches.tsx) uses one
+disclosure button. The short marks count actual changes. Each merged change
+has a permanent link, such as `#pr-v-36276`. A direct visit reveals the
+relevant group. With scripting disabled all fixes are visible.
+
+The [Harris mark](src/components/sections/harris-mark.png) is the original
+[256 px asset](https://cdn.prod.website-files.com/68472e01f4437c169718f13f/68a71f4e7551e701d99f051c_Harris-Favicon-256x256.png)
+from [Harris](https://www.harriscomputer.com/). It identifies the employer.
+The adjacent text supplies the name.
+
+Each remaining experiment has a drawing in [sketches.tsx](src/components/sections/sketches.tsx).
 When you change the featured set, check the drawings and the counts in
 the export test. Keep explanations in the text so every result is readable
 without motion, JavaScript or the illustration.
@@ -63,6 +73,6 @@ playwright-cli -s=portfolio-test run-code "$(cat scripts/reading-path.js)"
 playwright-cli -s=portfolio-test close
 ```
 
-The check exercises the contribution selector by keyboard, opens the index,
+The check exercises playback and the contribution button by keyboard, opens the index,
 measures common targets across four widths and four text sizes, and follows
 bookmarks into hidden content. Also inspect the normal motion by hand.

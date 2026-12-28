@@ -1,3 +1,4 @@
+import { bindFigures } from "./motion";
 import { sectionJumps } from "./jumps";
 
 export const links = [
@@ -9,6 +10,7 @@ export const links = [
 
 export function trackSections(header: HTMLElement, root: boolean) {
   const stopJumps = sectionJumps();
+  const stopFigures = bindFigures();
   const archive = document.querySelector<HTMLButtonElement>(".scope");
   const source = archive?.closest("section");
   function revealPatch() {
@@ -114,6 +116,7 @@ export function trackSections(header: HTMLElement, root: boolean) {
   reduced.addEventListener("change", measure);
   return () => {
     stopJumps();
+    stopFigures();
     archive?.removeEventListener("click", toggleArchive);
     document.documentElement.style.removeProperty("--mast");
     window.removeEventListener("hashchange", revealPatch);

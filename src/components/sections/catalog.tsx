@@ -1,3 +1,4 @@
+import { Scale } from "./scale";
 import { groups, lab, profile, projectIndex, projects } from "@/data/github";
 import { hackathon, resumeProjects } from "@/data/resume";
 import { IntervalFigure, StreamFigure, TreeFigure, SmallFigure } from "./figures";
@@ -36,8 +37,16 @@ export function Highlights({ standalone }: SectionProps) {
   const Title = standalone ? "h1" : "h2";
   return (
     <section className="selection">
-      <Title>Selected projects</Title>
-      <div className="picks">
+      <div className="section-title">
+        <Title>Selected projects</Title>
+        <button className="playback action" type="button" aria-controls="figures">
+          <Scale count={12} />
+          <span className="when-playing">Pause</span>
+          <span className="when-paused">Play</span>
+          <span className="sr-only"> project illustrations</span>
+        </button>
+      </div>
+      <div className="picks" id="figures">
         {picks.map(({ id, Figure, title, story, proof, path }) => {
           const project = projectIndex.find(p => p.id === id)!;
           return (
