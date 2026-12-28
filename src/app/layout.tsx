@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Inter } from "next/font/google";
 
+import { SiteHeader, SiteFooter } from "@/components/sections/site-header";
 import { siteConfig } from "@/data/site";
 
 import "./globals.css";
@@ -18,18 +19,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: siteConfig.name,
-  description: `${siteConfig.role} in ${siteConfig.location}`,
-  openGraph: {
-    title: siteConfig.name,
-    description: `${siteConfig.role} in ${siteConfig.location}`,
-    type: "website",
-  },
-  twitter: {
-    card: "summary",
-    title: siteConfig.name,
-    description: `${siteConfig.role} in ${siteConfig.location}`,
-  },
+  title: { default: siteConfig.name, template: `%s · ${siteConfig.name}` },
+  description: siteConfig.intro,
 };
 
 export default function RootLayout({
@@ -39,8 +30,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${geistMono.variable}`}>
-      <body className="bg-[var(--background)] text-[var(--text-main)] antialiased">
-        {children}
+      <body className="antialiased">
+        <div className="sheet">
+          <SiteHeader />
+          <main id="main">{children}</main>
+          <SiteFooter />
+        </div>
       </body>
     </html>
   );

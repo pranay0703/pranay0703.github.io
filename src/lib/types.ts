@@ -1,26 +1,3 @@
-export type NavItem = {
-  href: string;
-  label: string;
-};
-
-export type SiteLink = {
-  label: string;
-  href: string;
-  note: string;
-};
-
-export type ExperienceItem = {
-  period: string;
-  title: string;
-  org: string;
-  summary: string;
-};
-
-export type ProcessStep = {
-  label: string;
-  description: string;
-};
-
 export type NoteKind = "note" | "experiment" | "ship" | "link";
 
 export type NoteItem = {
@@ -70,35 +47,4 @@ export type Project = {
   stack: string[];
   cover: [string, string];
   caseStudy: ProjectCaseStudy;
-};
-
-export type GitHubProject = {
-  name: string;
-  href: string;
-  description: string;
-  language: string;
-  stars: number;
-  updatedAt: string;
-};
-
-export type OpenSourceContribution = {
-  title: string;
-  href: string;
-  repository: string;
-  mergedAt: string;
-};
-
-export type SiteConfig = {
-  name: string;
-  role: string;
-  location: string;
-  availability: string;
-  intro: string;
-  statement: string;
-  nav: NavItem[];
-  now: string[];
-  process: ProcessStep[];
-  links: SiteLink[];
-  experience: ExperienceItem[];
-  contactEmail: string;
 };

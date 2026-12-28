@@ -19,20 +19,6 @@ export type ResumeExperienceEntry = {
   bullets: string[];
 };
 
-export type ResumeProjectEntry = {
-  title: string;
-  stack: string[];
-  bullets: string[];
-};
-
-export type ResumeContributionEntry = {
-  repository: string;
-  pullRequest: string;
-  focus: string;
-  summary: string;
-  href: string;
-};
-
 export type ResumePublicationEntry = {
   title: string;
   venue: string;
@@ -40,21 +26,18 @@ export type ResumePublicationEntry = {
   href: string;
 };
 
-export const resumeSummary =
-  "I am a data science graduate student who enjoys turning messy real-world data into clear, trustworthy systems. I focus on end-to-end pipelines, quality checks, experimentation, and practical dashboards that help teams make better decisions faster. Outside coursework and personal builds, I contribute to open source, publish research, and explore systems across telemetry, causal analysis, and root-cause automation.";
-
 export const resumeEducation: ResumeEducationEntry[] = [
   {
     institution: "University of Maryland, College Park",
     location: "College Park, MD",
     degree: "Master of Science in Data Science, GPA: 3.90/4.0",
-    dates: "Aug 2024 -- Dec 2026",
+    dates: "Aug 2024 – Dec 2026",
   },
   {
     institution: "PES University",
     location: "Bengaluru, India",
     degree: "Bachelor of Science in Computer Science, GPA: 7.67/10",
-    dates: "Feb 2020 -- May 2024",
+    dates: "Feb 2020 – May 2024",
   },
 ];
 
@@ -88,73 +71,29 @@ export const resumeExperience: ResumeExperienceEntry[] = [
     location: "College Park, MD",
     role: "Program Development Analyst (Data and Operations)",
     employmentType: "Part-Time",
-    dates: "Jun 2025 -- Present",
+    dates: "Jun 2025 – Present",
     bullets: [
-      "Built Python-based data cleaning and preprocessing workflows (imputation, deduplication, normalization) to standardize operational datasets for reporting and analysis.",
-      "Developed and maintained Power BI dashboards to track operational metrics (completion rates, compliance, throughput) with consistent metric definitions.",
-      "Wrote SQL reconciliation and validation checks to ensure consistency between source extracts and reporting datasets; flagged duplicate records and schema inconsistencies.",
-      "Performed exploratory analysis to identify recurring patterns and bottlenecks; produced KPI tables and visual summaries for internal reporting.",
+      "I clean operations records in Python and use SQL to catch duplicate rows and mismatches between source files and reports.",
+      "I built Power BI dashboards for completion rates, compliance and throughput.",
     ],
   },
 ];
 
-export const resumeProjects: ResumeProjectEntry[] = [
+export const resumeProjects = [
   {
-    title: "Optimizing Global Logistics Under Stress Using Predictive Telemetry",
-    stack: ["AWS Glue", "Databricks Delta Lake", "Airflow", "Python", "Power BI"],
-    bullets: [
-      "Broke a fragmented telemetry stream problem into a structured ELT workflow so sensor and logistics data could be reliably stitched despite asynchronous captures.",
-      "Built a cloud data lake ingestion pipeline with event-time processing, watermarking, SQL-based quality control checks, and automated annotations on late-arriving IoT telemetry.",
-      "Scaled data preparation to multi-frequency batch plus streaming sources and enforced feature-store parity for online and offline predictive delay risk modeling.",
-      "Verified model readiness with holdout validation and monitored delay-risk KPIs in dashboards; established data-quality baseline guardrails for operational decision handoffs.",
-    ],
+    title: "Predicting shipment delays",
+    summary: "I matched late sensor readings to the right shipments and checked that training and live predictions used the same inputs.",
+    stack: "AWS Glue · Delta Lake · Airflow",
   },
   {
-    title: "Deconstructing the Customer Journey to Quantify Feature Impact",
-    stack: ["Snowflake", "dbt", "Tableau", "Python", "SQL"],
-    bullets: [
-      "Framed a decision gap where feature-impact instrumentation lacked causal rigor, forcing ambiguous rollout decisions.",
-      "Engineered ETL pipelines to normalize semi-structured event logs, apply consistent annotation schemas, and create star-schema analytics tables with strict data validation.",
-      "Executed treatment and control cohort analysis with propensity score matching and interrupted time series over millions of rows to isolate true lift from noise.",
-      "Projected actionable feature adoption insights versus naive funnel tracking, enabling more accurate product decisions and anomaly alerts.",
-    ],
+    title: "Measuring feature adoption",
+    summary: "I compared customers with similar usage histories and checked whether the trend changed after a feature shipped.",
+    stack: "Snowflake · dbt · Tableau",
   },
   {
-    title: "TraceMind: MCP-Native Automated Root Cause Analysis Engine",
-    stack: ["Python", "FastAPI", "DuckDB", "OpenTelemetry", "Grafana"],
-    bullets: [
-      "Identified that triage velocity was constrained by manually parsing distributed logs, so built a structured diagnostic layer for telemetry-first investigation.",
-      "Built an MCP-native root-cause agent ingesting logs, traces, and metrics, applying schema validation and quality control heuristics, and exposing JSON-RPC queries for operator review.",
-      "Validated incident detection on simulated outages with 1K-event trace windows, multi-agent checks, and critic-agent verification to reduce false positives.",
-      "Demonstrated about 40% reduction in simulated mean-time-to-resolution versus manual dashboard-only triage, with measurable telemetry alert precision improvements.",
-    ],
-  },
-];
-
-export const resumeOpenSourceContributions: ResumeContributionEntry[] = [
-  {
-    repository: "streamlit/streamlit",
-    pullRequest: "#14179",
-    focus: "Frontend, Backend, Protobuf",
-    summary:
-      "Implemented st.set_theme() across frontend, backend, and protobuf contract updates to support consistent theming behavior.",
-    href: "https://github.com/streamlit/streamlit/pull/14179",
-  },
-  {
-    repository: "wandb/wandb",
-    pullRequest: "#11443",
-    focus: "Artifact Packaging, Backend, Testing",
-    summary:
-      "Fixed artifact packaging behavior and added backend test coverage to stabilize artifact workflows.",
-    href: "https://github.com/wandb/wandb/pull/11443",
-  },
-  {
-    repository: "confident-ai/deepeval",
-    pullRequest: "#2524",
-    focus: "Reliability, Debugging",
-    summary:
-      "Merged a reliability and debugging improvement to make evaluation runs easier to diagnose and reproduce.",
-    href: "https://github.com/confident-ai/deepeval/pull/2524",
+    title: "TraceMind",
+    summary: "I replayed simulated outages in windows of 1,000 events to see which logs, traces and metrics helped explain each incident.",
+    stack: "Python · DuckDB · OpenTelemetry",
   },
 ];
 
@@ -167,6 +106,8 @@ export const resumePublications: ResumePublicationEntry[] = [
   },
 ];
 
-export const resumeAchievements: string[] = [
-  "Big ThinkXWorldLabs Hackathon Winner -- The Paradox: Browser-based two-layer 3D puzzle exploration game built with TypeScript and Three.js, with Octree collision, Gaussian splats, and distance-driven time-dilation mechanics.",
-];
+export const hackathon = {
+  title: "The Paradox",
+  award: "Big Think × World Labs hackathon winner",
+  summary: "A 3D browser puzzle in which distance changes the passage of time. Built with TypeScript and Three.js.",
+};
