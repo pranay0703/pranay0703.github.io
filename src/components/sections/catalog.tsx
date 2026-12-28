@@ -13,7 +13,6 @@ export function Entry({ href, title, summary, meta }: {
         {meta && <span className="caption">{meta}</span>}
       </div>
       <p>{summary}</p>
-      {href && <span aria-hidden="true" className="arrow">↗</span>}
     </>
   );
   return href ? <a className="entry" href={href}>{text}</a> : <article className="entry">{text}</article>;
@@ -30,7 +29,6 @@ export function Change({ change, showRepo = false }: {
         <span className="number">#{change.number}</span>
       </span>
       <span>{change.summary}</span>
-      <span aria-hidden="true" className="arrow">↗</span>
     </a>
   );
 }

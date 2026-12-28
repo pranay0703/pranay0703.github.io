@@ -17,16 +17,7 @@ export function HomeFeed() {
     <>
       <header className="identity">
         <Image src={`${profile}.png`} alt="" width={88} height={88} priority />
-        <div>
-          <h1>{siteConfig.name}</h1>
-          <p>{siteConfig.intro}</p>
-          <div className="byline">
-            <span>{siteConfig.location}</span>
-            {siteConfig.links.slice(0, 2).map(link => (
-              <a key={link.label} href={link.href}>{link.label}</a>
-            ))}
-          </div>
-        </div>
+        <h1>{siteConfig.name}</h1>
       </header>
       <section className="home-section">
         <div className="section-title">
@@ -39,7 +30,7 @@ export function HomeFeed() {
             return (
               <a className="pick" href={project.href} key={id}>
                 <Figure />
-                <h3 className="outbound">{project.title}</h3>
+                <h3>{project.title}</h3>
                 <p>{project.summary}</p>
               </a>
             );

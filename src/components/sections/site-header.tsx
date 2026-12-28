@@ -12,7 +12,7 @@ export function SiteHeader() {
         <Link href="/open-source/">Open source</Link>
         <Link href="/about/">Résumé</Link>
       </nav>
-      <a href={profile} className="outbound">GitHub</a>
+      <a href={profile}>GitHub</a>
     </header>
   );
 }
