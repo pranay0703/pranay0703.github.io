@@ -1,9 +1,21 @@
 # Venkata Pranay Bathini
 
-[Portfolio](https://pranay0703.github.io/) · [Projects](https://pranay0703.github.io/projects/) · [Open source](https://pranay0703.github.io/open-source/)
+[Portfolio](https://pranay0703.github.io/) · [Projects](https://pranay0703.github.io/#projects) · [Open source](https://pranay0703.github.io/#open-source)
 
 The site is a Next.js static export. Use Node 22 and run `npm ci` followed by
 `npm run dev` for a local preview.
+
+## Reading the page
+
+The homepage includes every entry in the static HTML. Link to `#projects`,
+`#open-source`, `#resume` or `#contact` for a direct jump. Older paths
+still serve the same sections from shared components.
+
+The three featured projects come from the catalog. Each remaining experiment
+has a drawing in [sketches.tsx](src/components/sections/sketches.tsx).
+When you change the featured set, check the drawings and the counts in
+the export test. Keep explanations in the text so every result is readable
+without motion, JavaScript or the illustration.
 
 ## Updating the catalog
 

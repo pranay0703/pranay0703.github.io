@@ -33,11 +33,26 @@ assert.equal(identity.replace(/<[^>]+>/g, "").trim(), heading, "Keep the header 
 for (const file of readdirSync("out", { recursive: true })) {
   if (!/\.(css|html)$/.test(file)) continue;
   const text = readFileSync(`out/${file}`, "utf8");
-  assert.doesNotMatch(text, /\u2197|\\0{0,2}2197|&#(?:8599|x2197);|&nearr;/i, file);
+  assert.doesNotMatch(text, /[\u2192\u2197]|\\0{0,2}219[27]|&#(?:859[49]|x219[27]);|&(?:nearr|rarr);/i, file);
 }
 
 const labLinks = experiments.map(slug => `${lab}/tree/main/${slug}`);
-checkPage("projects", [...labLinks, ...catalog.projects.map(p => `${user}/${p.repo}`)]);
+const publicProjects = [...labLinks, ...catalog.projects.map(p => `${user}/${p.repo}`)];
+checkPage("", [...publicProjects, ...prs]);
+const sections = ["projects", "open-source", "resume", "contact"];
+let previous = home.indexOf('class="identity"');
+for (const id of sections) {
+  assert.ok(home.includes(`href="#${id}"`), `Navigation must reach #${id} directly`);
+  const index = home.indexOf(`id="${id}"`);
+  assert.ok(index > previous, `Missing or out of order section #${id}`);
+  previous = index;
+}
+assert.equal(home.match(/<svg class="sketch"/g)?.length, experiments.length - 2,
+  "Every experiment outside the two featured studies needs a drawing");
+const applied = home.split('id="applied"')[1].split("</section>")[0];
+assert.equal(applied.match(/<article /g)?.length, 4, "Expected three applied projects and the hackathon");
+assert.doesNotMatch(home, /Atlas Checkout Refresh|Northstar Storyboard|Mercury Ops Canvas/);
+checkPage("projects", publicProjects);
 checkPage("open-source", prs);
 for (const href of [...labLinks, ...prs]) {
   assert.ok(profile.includes(`](${href})`), `Missing profile link to ${href}`);
