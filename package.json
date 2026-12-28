@@ -4,10 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/static-site.mjs",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "offline": "node scripts/offline.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist-mono": "6.0.1",
@@ -23,8 +24,12 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "esbuild": "0.27.7",
     "eslint": "^9",
     "eslint-config-next": "16.2.1",
+    "parse5": "7.3.0",
+    "sharp": "0.34.5",
+    "subset-font": "2.10.0",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

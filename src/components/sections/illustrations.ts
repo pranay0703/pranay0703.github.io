@@ -42,13 +42,13 @@ export function trackIllustrations(root: HTMLElement) {
       if (entry) show(entries.indexOf(entry));
     }
 
-    group.addEventListener("pointermove", preview);
+    group.addEventListener("pointerover", preview);
     group.addEventListener("pointerleave", read);
     group.addEventListener("focusin", preview);
     return {
-      read,
+      group, read,
       dispose() {
-        group.removeEventListener("pointermove", preview);
+        group.removeEventListener("pointerover", preview);
         group.removeEventListener("pointerleave", read);
         group.removeEventListener("focusin", preview);
       },
@@ -59,9 +59,22 @@ export function trackIllustrations(root: HTMLElement) {
   function schedule() {
     if (!frame) frame = requestAnimationFrame(() => {
       frame = 0;
-      groups.forEach(group => group.read());
+      groups.forEach(item => { if (visible.has(item.group)) item.read(); });
     });
   }
+  // Closed topics and offscreen diagrams need no per-frame reading line.
+  const visible = new Set<Element>();
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) visible.add(entry.target);
+      else visible.delete(entry.target);
+    }
+    if (visible.size) {
+      window.addEventListener("scroll", schedule, { passive: true });
+      schedule();
+    } else window.removeEventListener("scroll", schedule);
+  });
+  groups.forEach(({ group }) => observer.observe(group));
   // Native disclosures remain usable without the optional bulk control.
   const button = root.parentElement!.querySelector<HTMLButtonElement>("[data-expand]")!;
   const caption = button.querySelector("[data-caption]")!;
@@ -98,13 +111,13 @@ export function trackIllustrations(root: HTMLElement) {
   sync();
   const resize = new ResizeObserver(schedule);
   resize.observe(root);
-  window.addEventListener("scroll", schedule, { passive: true });
   return () => {
     button.removeEventListener("click", toggleAll);
     root.removeEventListener("click", keepPlace);
     root.removeEventListener("toggle", sync, true);
     cancelAnimationFrame(frame);
     resize.disconnect();
+    observer.disconnect();
     window.removeEventListener("scroll", schedule);
     groups.forEach(group => group.dispose());
   };

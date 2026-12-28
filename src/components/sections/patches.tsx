@@ -1,13 +1,11 @@
 import { Scale } from "./scale";
-import { changes, contributions, profile } from "@/data/github";
+import { changes, profile } from "@/data/github";
 
-// Keep each link in one place in the DOM. The full list keeps related fixes together.
-const leading = new Map([
-  ["vlang/v", 33903],
-  ["jenkinsci/testng-plugin-plugin", 516],
-  ["marimo-team/marimo", 8682],
-]);
-const repos = [...leading.keys(), ...contributions.map(c => c.repo).filter(repo => !leading.has(repo))];
+// Space out fixes from the same codebase. Unlisted additions remain reachable.
+const order = [33577, 516, 2524, 37722, 110, 1634, 37707, 128, 36300, 8682, 36276, 109, 36288, 1637, 33903, 127];
+const ranks = new Map(order.map((number, i) => [number, i]));
+const rank = (number: number) => ranks.get(number) ?? order.length;
+const entries = changes.toSorted((a, b) => rank(a.number) - rank(b.number));
 
 export function OpenSource({ standalone = false }: { standalone?: boolean }) {
   const Title = standalone ? "h1" : "h2";
@@ -16,34 +14,39 @@ export function OpenSource({ standalone = false }: { standalone?: boolean }) {
       <div className="section-title">
         <div>
           <Title>Open source</Title>
-          <p className="merge-note">Merged pull requests</p>
+          <p className="merge-note" id="merge-label">Merged pull requests</p>
         </div>
-        <button className="scope action" type="button" aria-controls="merged" aria-expanded={standalone}>
-          <Scale count={changes.length} selected={leading.size} />
-          <span className="when-closed">Show all {changes.length}</span>
-          <span className="when-open">Show fewer</span>
-        </button>
+        <div className="dial-controls" hidden>
+          <span className="dial-hint" aria-hidden="true">
+            <span>Scroll over rows</span><span>Swipe left</span>
+          </span>
+          <button type="button" aria-controls="merged" aria-label="Previous pull request">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 13 6-6 6 6" /></svg>
+          </button>
+          <Scale count={entries.length} selected={3} />
+          <button type="button" aria-controls="merged" aria-label="Next pull request">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 7 6 6 6-6" /></svg>
+          </button>
+          <span className="sr-only" id="dial-help">Use the buttons or up and down arrow keys to browse more pull requests.</span>
+          <span className="sr-only" role="status" />
+        </div>
       </div>
-      <div className="patches" id="merged">
-        {repos.map(repo => {
-          const group = changes.filter(c => c.repo === repo);
-          const first = group.find(c => c.number === leading.get(repo));
-          const rows = first ? [first, ...group.filter(c => c !== first)] : group;
-          return (
-            <section className="repository" id={repo.split("/")[1]} key={repo} data-lead={first ? "" : undefined}>
-              <h3>{rows[0].name}</h3>
-              <div>
-                {rows.map(change => (
-                  <a className="change" id={`pr-${repo.split("/")[1]}-${change.number}`} key={change.href}
-                    data-extra={first !== change ? "" : undefined} href={change.href}>
-                    <span>{change.summary}</span>
-                    <span className="number"><span className="sr-only">{change.name} merged pull request </span>#{change.number}</span>
-                  </a>
-                ))}
-              </div>
-            </section>
-          );
-        })}
+      <div className="patches" id="merged" role="region" aria-labelledby="merge-label">
+        <div className="patch-list">
+          {entries.map((change, index) => {
+            const slug = change.repo.split("/")[1];
+            const first = entries.findIndex(c => c.repo === change.repo) === index;
+            return (
+              <a className="change" id={`pr-${slug}-${change.number}`} key={change.href} href={change.href}>
+                <span className="patch-content">
+                  <span className="repo-name" id={first ? slug : undefined}>{change.name}</span>
+                  <span className="patch-summary">{change.summary}</span>
+                  <span className="number"><span className="sr-only">Merged pull request </span>#{change.number}</span>
+                </span>
+              </a>
+            );
+          })}
+        </div>
       </div>
       <nav className="sources patch-sources" aria-label="More on GitHub">
         <a href={`${profile}?tab=repositories`}>Repositories</a>

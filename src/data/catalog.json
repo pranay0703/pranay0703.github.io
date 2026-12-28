@@ -188,7 +188,7 @@
       "changes": [
         {
           "number": 516,
-          "summary": "Saving a job no longer turns a test count into a percentage."
+          "summary": "Fixed a bug that turned test counts into percentages when saving a job."
         }
       ]
     },
@@ -252,7 +252,7 @@
       "changes": [
         {
           "number": 33577,
-          "summary": "Kept double underscores in dlt table names so Dagster can find row counts and column metadata."
+          "summary": "Restored row counts and column metadata for tables with double underscores in their names."
         }
       ]
     },
@@ -276,7 +276,7 @@
       "changes": [
         {
           "number": 2524,
-          "summary": "When every token falls below the probability cutoff, the evaluator now uses the raw score instead of dividing by zero."
+          "summary": "Prevented a divide-by-zero error when no tokens meet the probability cutoff."
         }
       ]
     }

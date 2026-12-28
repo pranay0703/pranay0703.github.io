@@ -11,21 +11,21 @@ type SectionProps = { standalone?: boolean };
 const picks = [
   {
     id: "vstreamcheck", Figure: StreamFigure,
-    title: "Four bugs in V’s readers",
-    story: "I reproduced four bugs I’d fixed in V’s standard library by feeding its parsers one byte at a time.",
+    title: "Silent read errors in V",
+    story: "I fixed four bugs in V’s standard library. One made a failed copy look successful.",
     proof: "Read the test code", path: "/blob/main/examples/probe.v",
   },
   {
     id: "roundpanel", Figure: TreeFigure,
-    title: "12 ways to match NumPy",
-    story: "Of 58,786 ways to group a year’s monthly CO₂ readings, only 12 matched NumPy across all 32 years.",
+    title: "NumPy and rounding",
+    story: "I tested 58,786 ways to add monthly CO₂ readings. Only 12 matched NumPy for 32 years.",
     proof: "Compare the sums", path: "/field",
   },
   {
     id: "scrapetwins", Figure: IntervalFigure,
-    title: "Counting slow requests",
-    story: "298 of 945 requests took over 150 ms. The same counters and totals fit as few as 162 or as many as 416.",
-    proof: "Check the counts", path: "/lighthouse",
+    title: "What a histogram hides",
+    story: "I counted 298 requests over 150 ms. The histogram alone put the range at 162 to 416.",
+    proof: "Check the timings", path: "/lighthouse",
   },
 ];
 
@@ -36,7 +36,7 @@ function selected(id: string) {
 export function Highlights({ standalone }: SectionProps) {
   const Title = standalone ? "h1" : "h2";
   return (
-    <section className="selection">
+    <section className="selection" id="selected">
       <div className="section-title">
         <Title>Selected projects</Title>
         <button className="playback action" type="button" aria-controls="figures">
@@ -68,10 +68,10 @@ export function Highlights({ standalone }: SectionProps) {
 
 const topics: Record<string, [string, string]> = {
   storage: ["Storage & recovery", "Backups, crashes and missing transactions"],
-  releases: ["Compatibility", "Version conflicts, build order and offline edits"],
-  timing: ["Timing", "Late data, retry loops and missed connections"],
+  releases: ["Software releases", "Version conflicts, build order and offline edits"],
+  timing: ["Timing & retries", "Late data, clock drift and missed connections"],
   measurements: ["Measurement", "Sampling gaps, ambiguous totals and outages"],
-  repositories: ["Models & visualizations", "Story logic, song data and supply chains"],
+  repositories: ["Models & charts", "Music, logistics and story analysis"],
   applied: ["Data & simulation", "Shipments, adoption, outages and a 3D puzzle"],
 };
 
@@ -103,7 +103,7 @@ export function ProjectList({ standalone }: SectionProps) {
   return (
     <section className="chapter" id="projects">
       <div className="section-title">
-        <h2>More projects</h2>
+        <h2>Project index</h2>
         <button className="action" type="button" data-expand="" hidden>
           <Scale count={groups.length + 2} />
           <span data-caption="">Expand all</span>
@@ -160,7 +160,8 @@ export function ProjectList({ standalone }: SectionProps) {
         </Topic>
       </Reading>
       <nav className="sources" aria-label="Experiment resources">
-        <a href={lab}>Counterexample Lab</a>
+        <a href="#selected">Featured</a>
+        <a href={lab} aria-label="Lab code on GitHub">Lab code</a>
         <a href={`${lab}/blob/main/benchmarks/RESULTS.md`}>Benchmarks</a>
       </nav>
     </section>

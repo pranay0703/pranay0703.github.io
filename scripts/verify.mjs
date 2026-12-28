@@ -1,6 +1,7 @@
 // Run after the static export. A missing entry must fail before Pages deploys.
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
+import { gzipSync } from "node:zlib";
 import { execFileSync } from "node:child_process";
 
 const catalog = JSON.parse(readFileSync("src/data/catalog.json", "utf8"));
@@ -25,6 +26,18 @@ function checkPage(route, expected) {
 
 // External link markers used to come from both the HTML and a CSS pseudo-element.
 const home = readFileSync("out/index.html", "utf8");
+// Count first-load bodies the same way for a root site or a project subpath.
+const assets = new Set(Array.from(home.matchAll(/(?:href|src)="[^"]*?\/(assets\/[^"]+)"/g), m => m[1]));
+assert.equal(home.match(/<script\b/g)?.length, 1, "Only the interaction bundle belongs on the homepage");
+assert.doesNotMatch(home, /__next_f|\/_next\//);
+assert.equal([...assets].filter(f => f.endsWith(".woff2")).length, 3);
+let bytes = gzipSync(home).length + gzipSync(readFileSync("out/icon.svg")).length;
+for (const path of assets) {
+  const contents = readFileSync("out/" + path);
+  bytes += /\.(js|css)$/.test(path) ? gzipSync(contents).length : contents.length;
+}
+console.log(`Homepage estimate: ${(bytes / 1000).toFixed(1)} kB with gzip, ${assets.size + 2} requests including the icon.`);
+
 for (const page of [home, readFileSync("out/about/index.html", "utf8")]) {
   for (const text of ["Harris Computers", "Software Intern", "Niagara Falls, New York", "July 2026 – Present", "University of Maryland, College Park"]) {
     assert.ok(page.includes(text), `Missing background detail: ${text}`);
@@ -36,7 +49,7 @@ const identity = home.match(/<header class="identity">([\s\S]*?)<\/header>/)?.[1
 assert.ok(identity, "Missing name in the homepage header");
 const heading = identity.match(/<h1>([^<]+)<\/h1>/)?.[1];
 assert.ok(heading, "Expected a name heading");
-assert.equal(identity.replace(/<[^>]+>/g, "").trim(), heading, "Keep the header to the name alone");
+assert.equal(identity.replace(/<svg[\s\S]*?<\/svg>/, "").replace(/<[^>]+>/g, "").trim(), heading + "#OpenToWork", "Keep the badge directly after the name");
 for (const file of readdirSync("out", { recursive: true })) {
   if (!/\.(css|html)$/.test(file)) continue;
   const text = readFileSync(`out/${file}`, "utf8");
@@ -46,7 +59,10 @@ for (const file of readdirSync("out", { recursive: true })) {
 const labLinks = experiments.map(slug => `${lab}/tree/main/${slug}`);
 const publicProjects = [...labLinks, ...catalog.projects.map(p => `${user}/${p.repo}`)];
 checkPage("", [...publicProjects, ...prs]);
-const sections = ["open-source", "projects", "about"];
+assert.match(identity, /aria-label="Open to work"/);
+assert.match(identity, /<\/h1><span class="work-type"/);
+assert.doesNotMatch(identity, /<textPath/i);
+const sections = ["about", "open-source", "projects"];
 let previous = home.indexOf('class="identity"');
 for (const id of sections) {
   assert.ok(home.includes(`href="#${id}"`), `Navigation must reach #${id} directly`);
@@ -66,14 +82,21 @@ checkPage("", [
   `${lab}/tree/main/roundpanel/field`,
   `${lab}/tree/main/scrapetwins/lighthouse`,
 ]);
-const patchTags = home.match(/<a class="change"[^>]*>/g) ?? [];
-assert.equal(patchTags.length, prs.length);
-assert.equal(patchTags.filter(tag => !tag.includes("data-extra")).length, 3);
-assert.equal(home.match(/<section class="repository"[^>]*data-lead/g)?.length, 3);
-const toggle = home.match(/<button class="scope action"[^>]+>[\s\S]*?<\/button>/)?.[0];
-assert.match(toggle, /aria-expanded="false"/);
-assert.equal(toggle.match(/<i\b/g)?.length, prs.length);
-assert.equal(toggle.match(/data-selected/g)?.length, 3);
+for (const html of [home, readFileSync("out/open-source/index.html", "utf8")]) {
+  const patches = html.match(/<a class="change"[^>]*>/g) ?? [];
+  assert.equal(patches.length, prs.length);
+  assert.match(html, />Merged pull requests<\/p>/);
+  assert.doesNotMatch(html, /data-extra|data-lead|Show fewer|\d+ merged pull requests/);
+  const controls = html.match(/<div class="dial-controls"[^>]*>[\s\S]*?<\/div>/)?.[0];
+  assert.equal(controls.match(/aria-controls="merged"/g)?.length, 2);
+  assert.equal(controls.match(/<i\b/g)?.length, prs.length);
+  assert.equal(controls.match(/data-selected/g)?.length, 3);
+  for (const { repo, changes } of catalog.contributions) {
+    const slug = repo.split("/")[1];
+    assert.ok(html.includes(`id="${slug}"`));
+    for (const { number } of changes) assert.ok(html.includes(`id="pr-${slug}-${number}"`));
+  }
+}
 assert.ok(home.includes('href="#paradox"'), "The award must link to the project");
 
 const ids = [...home.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);

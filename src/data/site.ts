@@ -1,8 +1,7 @@
 export const siteConfig = {
   name: "Venkata Pranay Bathini",
   location: "Niagara Falls, New York",
-  intro: "I’m a software intern at Harris Computers in Niagara Falls, New York. I also contribute to V, Jenkins and Mopidy.",
-  availability: "Open to data analyst and AI engineer roles",
+  intro: "Software intern at Harris Computers in Niagara Falls, New York. Explore my work in V, Dagster and DeepEval.",
   links: [
     { label: "Email", href: "mailto:bpranay0703@gmail.com", note: "bpranay0703@gmail.com" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/venkata-pranay-bathini", note: "Venkata Pranay Bathini" },

@@ -28,37 +28,37 @@ export const resumeEducation: ResumeEducationEntry[] = [
   {
     institution: "University of Maryland, College Park",
     location: "College Park, MD",
-    degree: "Master of Science in Data Science, GPA: 3.90/4.0",
+    degree: "MS in Data Science · 3.90/4.0 GPA",
     dates: "Aug 2024 – Dec 2026",
   },
   {
     institution: "PES University",
     location: "Bengaluru, India",
-    degree: "Bachelor of Science in Computer Science, GPA: 7.67/10",
+    degree: "BS in Computer Science · 7.67/10 GPA",
     dates: "Feb 2020 – May 2024",
   },
 ];
 
 export const resumeTechnicalSkills: ResumeSkillCategory[] = [
   {
-    category: "Data Engineering and ETL",
+    category: "Data pipelines",
     details: "AWS Glue, dbt, Airflow, Prefect, ELT, event-time processing, watermarking",
   },
   {
-    category: "Analytics and QC",
+    category: "Analysis & data quality",
     details: "dimensional modeling, data quality checks, cohort analysis, root-cause analysis, statistical validation",
   },
   {
-    category: "SQL and Databases",
+    category: "SQL & databases",
     details:
       "SQL (CTEs, joins, window functions), PostgreSQL, Snowflake, Databricks Delta Lake, data lake architecture",
   },
   {
-    category: "BI and Visualization",
+    category: "Reporting & visualization",
     details: "Power BI, Tableau, Metabase, Grafana, dashboard KPI design, self-service reporting",
   },
   {
-    category: "Python and Automation",
+    category: "Python & automation",
     details: "Python, pandas, NumPy, scikit-learn, Spark Structured Streaming, Git, Docker",
   },
 ];

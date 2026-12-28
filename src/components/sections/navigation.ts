@@ -1,35 +1,18 @@
+import { bindDial } from "./dial";
 import { bindFigures } from "./motion";
 import { sectionJumps } from "./jumps";
 
 export const links = [
   ["home", "Home"],
+  ["about", "About"],
   ["open-source", "Open source"],
   ["projects", "Projects"],
-  ["about", "About"],
 ];
 
 export function trackSections(header: HTMLElement, root: boolean) {
   const stopJumps = sectionJumps();
   const stopFigures = bindFigures();
-  const archive = document.querySelector<HTMLButtonElement>(".scope");
-  const source = archive?.closest("section");
-  function revealPatch() {
-    const target = document.getElementById(location.hash.slice(1));
-    if (!archive || !target?.closest(".repository") || target.getClientRects().length) return;
-    archive.setAttribute("aria-expanded", "true");
-    target.scrollIntoView({ behavior: "instant" });
-  }
-  function toggleArchive() {
-    if (!archive || !source) return;
-    const closing = archive.getAttribute("aria-expanded") === "true";
-    archive.setAttribute("aria-expanded", String(!closing));
-    if (closing && source.getBoundingClientRect().top < header.offsetHeight) {
-      source.scrollIntoView({ behavior: "instant" });
-    }
-  }
-  archive?.addEventListener("click", toggleArchive);
-  revealPatch();
-  window.addEventListener("hashchange", revealPatch);
+  const stopDial = bindDial();
   const nav = header.querySelector("nav")!;
   const tabs = [...nav.querySelectorAll("a")];
   const sections = links.map(([id]) => document.getElementById(id));
@@ -43,19 +26,22 @@ export function trackSections(header: HTMLElement, root: boolean) {
   let dock = -1;
   let tabSizes: { x: number; width: number }[] = [];
   let iconWidth = 0;
+  let headerHeight = 0;
+  let pageHeight = 0;
+  let tops: number[] = [];
 
   function update() {
     frame = 0;
     const y = Math.max(0, window.scrollY);
-    const line = header.offsetHeight + 64;
-    const end = y + innerHeight >= document.documentElement.scrollHeight - 2;
+    const line = y + headerHeight + 64;
+    const end = y + innerHeight >= pageHeight - 2;
     let index = sections.findIndex((section, i) => i > 0 && section);
     if (root) {
-      index = Math.max(0, sections.findLastIndex(s => s && s.getBoundingClientRect().top <= line));
+      index = Math.max(0, tops.findLastIndex(top => top <= line));
       if (end) {
         // On tall displays the final two links may share the same scroll limit.
-        const target = sections.findIndex(s => s && "#" + s.id === location.hash &&
-          s.getBoundingClientRect().top >= header.offsetHeight);
+        const target = sections.findIndex((s, i) => s && "#" + s.id === location.hash &&
+          tops[i] >= y + headerHeight);
         index = target >= 0 ? target : links.length - 1;
       }
     }
@@ -90,24 +76,29 @@ export function trackSections(header: HTMLElement, root: boolean) {
     if (!frame) frame = requestAnimationFrame(update);
   }
   function measure() {
-    document.documentElement.style.setProperty("--mast", header.offsetHeight + "px");
+    // Recalculate boundaries on resize and disclosure changes, not every frame.
+    headerHeight = header.offsetHeight;
+    pageHeight = document.documentElement.scrollHeight;
+    tops = sections.map(section => section ? section.getBoundingClientRect().top + window.scrollY : Infinity);
     tabSizes = tabs.map(tab => ({ x: tab.offsetLeft, width: tab.offsetWidth }));
     iconWidth = icon.clientWidth;
     if (portrait) {
-      portrait.toggleAttribute("data-moving", !reduced.matches);
       const size = portrait.clientWidth;
       const box = portrait.getBoundingClientRect();
       travel = box.top + box.height / 2
-        + window.scrollY - header.offsetHeight / 2;
+        + window.scrollY - headerHeight / 2;
       ratio = iconWidth / size;
     }
+    document.documentElement.style.setProperty("--mast", headerHeight + "px");
+    portrait?.toggleAttribute("data-moving", !reduced.matches);
+    tabs[last]?.removeAttribute("aria-current");
     last = dock = -1;
-    tabs.forEach(a => a.removeAttribute("aria-current"));
     schedule();
   }
   const resize = new ResizeObserver(measure);
   resize.observe(header);
   resize.observe(document.body);
+  sections.forEach(section => { if (section) resize.observe(section); });
   if (portrait) resize.observe(portrait);
   tabs.forEach(tab => resize.observe(tab));
   measure();
@@ -117,9 +108,8 @@ export function trackSections(header: HTMLElement, root: boolean) {
   return () => {
     stopJumps();
     stopFigures();
-    archive?.removeEventListener("click", toggleArchive);
+    stopDial();
     document.documentElement.style.removeProperty("--mast");
-    window.removeEventListener("hashchange", revealPatch);
     cancelAnimationFrame(frame);
     header.removeAttribute("data-docked");
     header.style.removeProperty("--label");

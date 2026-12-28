@@ -14,6 +14,13 @@ async page => {
       await page.waitForSelector(".mast [aria-current]");
       await page.evaluate(() => document.fonts.ready);
 
+      const status = page.getByRole("img", { name: "Open to work" });
+      const wordmark = await status.boundingBox();
+      const name = await page.locator(".identity h1").boundingBox();
+      check(wordmark.y >= name.y + name.height && Math.abs(wordmark.x - name.x) < 3,
+        "Availability must sit underneath the name");
+      check(await status.evaluate(el => el.getAnimations({ subtree: true }).length === 0),
+        "The wordmark should be still with reduced motion");
       const playback = page.locator(".playback");
       check(!await playback.isVisible(), "Motion control visible with reduced motion");
       await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -32,14 +39,87 @@ async page => {
       await page.emulateMedia({ reducedMotion: "reduce" });
       check(await moving() === 0, "Motion preference change was ignored");
 
-      const patches = page.locator(".change:visible");
-      const toggle = page.locator(".scope");
-      check(await patches.count() === 3, "Expected three featured fixes");
-      await toggle.focus();
-      await page.keyboard.press("Space");
-      check(await patches.count() === await page.locator(".change").count(), "Incomplete merge list");
-      await page.keyboard.press("Enter");
-      check(await patches.count() === 3, "Could not return to selected fixes");
+      const dial = page.locator("#merged[data-dial]");
+      const patches = dial.locator(".change");
+      const prev = page.getByRole("button", { name: "Previous pull request" });
+      const next = page.getByRole("button", { name: "Next pull request" });
+      const count = await patches.count();
+      check(count > 3, "Missing dial at " + width);
+      await dial.scrollIntoViewIfNeeded();
+      const hint = page.locator(".dial-hint");
+      check(await hint.evaluate(el => getComputedStyle(el).opacity === "1"), "Missing scroll hint");
+      check(await patches.first().evaluate(row => {
+        const style = getComputedStyle(row.firstElementChild);
+        return row.id === "pr-dagster-33577" && style.transform === "none" && style.filter === "none";
+      }), "The opening pull request should be sharp and flat");
+      await next.focus();
+      for (let i = 0; i <= count - 3; i++) {
+        if (i) await page.keyboard.press("Enter");
+        const readable = await dial.evaluate(el => {
+          const rect = el.getBoundingClientRect();
+          const inset = parseFloat(getComputedStyle(el).paddingTop);
+          return [...el.querySelectorAll(".change")].flatMap((row, n) => {
+            const box = row.getBoundingClientRect();
+            return row.tabIndex === 0 && !row.hasAttribute("data-edge") &&
+              box.top >= rect.top + inset - 1 && box.bottom <= rect.bottom - inset + 1 ? [n] : [];
+          });
+        });
+        check(readable.join() === [i, i + 1, i + 2].join(), "Incorrect window at " + width + " step " + i);
+        const edges = await dial.locator("[data-edge]").evaluateAll(items => items.map(item => item.dataset.edge));
+        check(edges.join() === (i === 0 ? "bottom" : "top"), "Wrong blur edge at step " + i);
+        const previews = dial.locator("[data-edge] .patch-content");
+        check(await previews.evaluateAll(items => items.length > 0 && items.every(item => {
+          const style = getComputedStyle(item);
+          return style.transform === "none" && style.filter.startsWith("blur(");
+        })), "Previews should stay flat and blurred");
+        check(await page.locator(".dial-controls i[data-selected]").count() === 3, "Incorrect progress marks");
+      }
+      check(await hint.evaluate(el => getComputedStyle(el).opacity === "0"), "Scroll hint remained visible");
+      check(await next.getAttribute("aria-disabled") === "true", "Missing end of list");
+      check(await dial.evaluate(el => {
+        const end = el.querySelector(".change:last-child").getBoundingClientRect().bottom;
+        return Math.abs(end - el.nextElementSibling.getBoundingClientRect().top) <= 1;
+      }), "Extra space after the last pull request");
+      await prev.click();
+      check(await next.getAttribute("aria-disabled") === "false", "Could not go back");
+      await dial.press("Home");
+      check(await prev.getAttribute("aria-disabled") === "true", "Home did not reset the list");
+      await dial.press("ArrowDown");
+      check(await patches.nth(3).getAttribute("tabindex") === "0", "Keyboard did not advance");
+      await dial.press("End");
+      check(await patches.last().getAttribute("tabindex") === "0", "End did not show the final change");
+      await dial.press("Home");
+
+      if (width === 1280) {
+        // A page scroll crossing the dial must not become a list gesture.
+        await dial.evaluate(el => {
+          el.closest("section").scrollIntoView({ behavior: "instant" });
+          window.scrollBy({ top: -400, behavior: "instant" });
+        });
+        await page.mouse.move(590, 320);
+        const before = await page.evaluate(() => scrollY);
+        for (let i = 0; i < 8; i++) await page.mouse.wheel(0, 50);
+        await page.waitForFunction(y => scrollY >= y + 395 &&
+          !document.querySelector("#merged").hasAttribute("data-passing"), before, { timeout: 2500 });
+        check(await dial.evaluate(el => el.scrollTop === 0), "Dial caught a passing page scroll");
+
+        // The same pointer, now stationary over the rows, can make a short stroke.
+        const atRest = await page.evaluate(() => scrollY);
+        await page.mouse.wheel(0, 16);
+        await page.waitForFunction(() => {
+          const d = document.querySelector("#merged");
+          return d.scrollTop === 16 && !d.hasAttribute("data-start") && !d.querySelector('[data-edge="bottom"]');
+        }, null, { timeout: 2000 });
+        await page.waitForTimeout(350);
+        check(await dial.evaluate(el => el.scrollTop === 16), "Short stroke snapped to a different position");
+        await page.mouse.wheel(0, -16);
+        await page.waitForSelector('#merged[data-start] [data-edge="bottom"]', { timeout: 2000 });
+        check(await page.evaluate(() => scrollY) === atRest, "Short stroke moved the page");
+        await dial.press("End");
+        await page.mouse.wheel(0, 80);
+        await page.waitForFunction(y => scrollY > y, atRest, { timeout: 2000 });
+        await dial.press("Home");
+      }
 
       const topics = page.locator(".topic");
       const scale = page.locator("[data-expand] i");
@@ -55,7 +135,7 @@ async page => {
           await new Promise(resolve => requestAnimationFrame(resolve));
           const issues = [];
           let previous;
-          for (const el of document.querySelectorAll(".mast nav a, .quick a, .proof, .project, .scope, summary, .change, [data-expand], .reach a, .sources a, .foot a")) {
+          for (const el of document.querySelectorAll(".mast nav a, .quick a, .proof, .project, .dial-controls button, summary, .change, [data-expand], .reach a, .sources a, .foot a")) {
             const rect = el.getBoundingClientRect();
             if (!rect.width) continue;
             if (rect.left < 0 || rect.right > innerWidth + 1 || rect.height < 44 || rect.width < 44) {
@@ -72,16 +152,16 @@ async page => {
         check(!problems.length, width + "px viewport, " + size + "px text, " + problems.join(", "));
       }
       await page.evaluate(() => document.documentElement.style.removeProperty("font-size"));
-      for (const id of ["pr-v-36276", "mopidy-mpd", "rollword", "paradox"]) {
+      for (const id of ["pr-v-36276", "mopidy-mpd", "projects", "rollword", "paradox"]) {
         await page.goto(base + "#" + id);
         await page.reload();
         // Restoring a fragment can take another layout after the native disclosure opens.
         await page.waitForFunction(key => {
           const target = document.getElementById(key);
           const rect = target.getBoundingClientRect();
-          const title = document.querySelector("#open-source .section-title");
-          const top = target.closest(".repository") && getComputedStyle(title).position === "sticky"
-            ? title : document.querySelector(".mast");
+          const row = target.closest(".change");
+          if (row && (row.tabIndex < 0 || row.dataset.edge)) return false;
+          const top = document.querySelector(".mast");
           return rect.height && rect.top >= top.getBoundingClientRect().bottom - 1 && rect.top < innerHeight;
         }, id, { timeout: 3000 });
       }

@@ -5,10 +5,29 @@
 The site is a Next.js static export. Use Node 22 and run `npm ci` followed by
 `npm run dev` for a local preview.
 
+## Publishing the lightweight site
+
+Run `npm run build` and `node scripts/verify.mjs`. The existing Pages workflow
+publishes `out/`. For a production preview run `python3 -m http.server 3000 --directory out`.
+Run `npm run offline` after building to create the standalone `build/Portfolio.html`.
+
+Next renders the routes at build time. [The export step](scripts/static-site.mjs)
+keeps the rendered HTML and bundles [the interactive behaviours](src/components/sections/static-entry.ts)
+into a single deferred script. New client-side features need to be registered
+there as well as in the development app. The production export has no React
+runtime. Native links, content and disclosures work without JavaScript.
+
+The exporter builds smaller copies of the three local fonts from all routes,
+including project illustrations and collapsed text. It keeps the variable font
+axes and stores the licence in `font-notices.txt`. When adding text generated
+only in JavaScript, include any new characters in the export step. The verifier
+prints the estimated compressed homepage size so changes are visible in CI.
+
 ## Reading the page
 
-The homepage shows three projects and three merged changes before the full
-index. Every entry is in the exported HTML. Link directly to `#open-source`,
+The homepage opens with three projects. About shows the current role, published research,
+the hackathon win and the degree before the longer lists. The Open source section
+shows three merged changes at a time. Every entry is in the exported HTML. Link directly to `#open-source`,
 `#projects`, `#about`, `#contact` or an experiment such as `#rollword`.
 Older paths still serve the full sections. The original `#resume` link
 goes to About.
@@ -24,10 +43,13 @@ Pause restores the still diagrams. The sequence sleeps outside the viewport
 and stays off when the reader requests reduced motion. The diagram captions
 and project links work in every state.
 
-The [contribution list](src/components/sections/patches.tsx) uses one
-disclosure button. The short marks count actual changes. Each merged change
-has a permanent link, such as `#pr-v-36276`. A direct visit reveals the
-relevant group. With scripting disabled all fixes are visible.
+The [contribution list](src/components/sections/patches.tsx) uses
+[native scrolling](src/components/sections/dial.ts), previous and next buttons,
+and arrow keys. A wheel gesture over the rows moves the list. A page scroll
+continues across it. On phones, swipe sideways to browse changes and vertically
+to move the page. Three taller marks track the visible rows. A permanent link
+such as `#pr-v-36276` brings the relevant change into view. Without scripts
+or when there is too little height, all links appear in a regular list.
 
 The [Harris mark](src/components/sections/harris-mark.png) is the original
 [256 px asset](https://cdn.prod.website-files.com/68472e01f4437c169718f13f/68a71f4e7551e701d99f051c_Harris-Favicon-256x256.png)
