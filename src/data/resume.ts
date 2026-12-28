@@ -14,9 +14,7 @@ export type ResumeExperienceEntry = {
   organization: string;
   location: string;
   role: string;
-  employmentType: string;
   dates: string;
-  bullets: string[];
 };
 
 export type ResumePublicationEntry = {
@@ -67,15 +65,10 @@ export const resumeTechnicalSkills: ResumeSkillCategory[] = [
 
 export const resumeExperience: ResumeExperienceEntry[] = [
   {
-    organization: "University of Maryland",
-    location: "College Park, MD",
-    role: "Program Development Analyst (Data and Operations)",
-    employmentType: "Part-Time",
-    dates: "Jun 2025 – Present",
-    bullets: [
-      "I clean operations records in Python and use SQL to catch duplicate rows and mismatches between source files and reports.",
-      "I built Power BI dashboards for completion rates, compliance and throughput.",
-    ],
+    organization: "Harris Computers",
+    location: "Niagara Falls, New York",
+    role: "Software Intern",
+    dates: "July 2026 – Present",
   },
 ];
 

@@ -25,6 +25,13 @@ function checkPage(route, expected) {
 
 // External link markers used to come from both the HTML and a CSS pseudo-element.
 const home = readFileSync("out/index.html", "utf8");
+for (const page of [home, readFileSync("out/about/index.html", "utf8")]) {
+  for (const text of ["Harris Computers", "Software Intern", "Niagara Falls, New York", "July 2026 – Present", "University of Maryland, College Park"]) {
+    assert.ok(page.includes(text), `Missing background detail: ${text}`);
+  }
+  assert.match(page, /<img[^>]*harris-mark[^>]+>/);
+  assert.doesNotMatch(page, /Program Development Analyst|data quality at the University of Maryland/);
+}
 const identity = home.match(/<header class="identity">([\s\S]*?)<\/header>/)?.[1];
 assert.ok(identity, "Missing name in the homepage header");
 const heading = identity.match(/<h1>([^<]+)<\/h1>/)?.[1];

@@ -311,6 +311,11 @@ a.entry:is(:hover,:focus-visible) h3 { text-decoration: underline; text-underlin
   padding: 20px 0 24px;
   border-top: 1px solid var(--rule);
 }
+.position { display: grid; align-items: start; grid-template-columns: 44px 1fr; gap: 16px; }
+.position img { margin-top: 4px; }
+.position p + p { margin-top: 0; }
+.position p:first-of-type { color: var(--ink); font-weight: 500; }
+.position small, .paper small { font-size: .9375rem; }
 .bio article + article, .bio dl div + div, .paper + p, .bio small + p { margin-top: 16px; }
 .bio p a { color: var(--link); font-weight: 550; text-decoration: underline; text-underline-offset: .2em; }
 .paper { display: block; color: var(--link); }
@@ -542,6 +547,7 @@ a.entry:is(:hover,:focus-visible) h3 { text-decoration: underline; text-underlin
   .pick .figure:not(.compact) { display: block; }
   .pick .compact { display: none; }
   .identity { flex-wrap: wrap; }
+  .position { grid-template-columns: 1fr; gap: 10px; }
   .topic summary, .topic[open] > summary:has(.mobile-sketch) { grid-template-columns: 1fr 14px; }
   .topic summary :is(.mark,.count), .topic[open] summary .figure.mobile-sketch { display: none; }
   .topic summary .topic-name { grid-area: 1/1; }

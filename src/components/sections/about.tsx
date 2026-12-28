@@ -1,3 +1,5 @@
+import Image from "next/image";
+import harris from "./harris-mark.png";
 import Link from "next/link";
 import { hackathon, resumeEducation, resumeExperience, resumePublications, resumeTechnicalSkills } from "@/data/resume";
 import { siteConfig } from "@/data/site";
@@ -8,13 +10,16 @@ export function About({ standalone }: { standalone?: boolean }) {
     <section className="chapter" id="about">
       <div className="section-title" id="resume"><Title>About</Title></div>
       <div className="bio">
-        <div id="experience">
+        <div id="experience" role="group" aria-label="Experience">
           {resumeExperience.map(item => (
-            <article key={item.role}>
-              <h3>{item.role}</h3>
-              <p>{item.organization} · {item.location}</p>
-              <small>{item.dates} · {item.employmentType}</small>
-              <p>{item.bullets.join(" ")}</p>
+            <article className="position" key={item.role}>
+              <Image src={harris} alt="" width={44} height={44} />
+              <div>
+                <h3>{item.role}</h3>
+                <p>{item.organization}</p>
+                <p>{item.location}</p>
+                <small>{item.dates}</small>
+              </div>
             </article>
           ))}
         </div>

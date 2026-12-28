@@ -1,7 +1,7 @@
 export const siteConfig = {
   name: "Venkata Pranay Bathini",
-  location: "College Park, MD",
-  intro: "I work on data quality at the University of Maryland. I also contribute to V, Jenkins and Mopidy.",
+  location: "Niagara Falls, New York",
+  intro: "I’m a software intern at Harris Computers in Niagara Falls, New York. I also contribute to V, Jenkins and Mopidy.",
   availability: "Open to data analyst and AI engineer roles",
   links: [
     { label: "Email", href: "mailto:bpranay0703@gmail.com", note: "bpranay0703@gmail.com" },
