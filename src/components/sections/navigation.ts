@@ -9,21 +9,23 @@ export const links = [
 
 export function trackSections(header: HTMLElement, root: boolean) {
   const stopJumps = sectionJumps();
-  const archive = document.querySelector<HTMLInputElement>('#open-source input[value="all"]');
-  // Direct links into a filtered list should expose the actual patch.
+  const archive = document.querySelector<HTMLButtonElement>(".scope");
+  const source = archive?.closest("section");
   function revealPatch() {
     const target = document.getElementById(location.hash.slice(1));
     if (!archive || !target?.closest(".repository") || target.getClientRects().length) return;
-    archive.checked = true;
+    archive.setAttribute("aria-expanded", "true");
     target.scrollIntoView({ behavior: "instant" });
   }
-  const source = archive?.closest("section");
-  function returnToHighlights() {
-    if (!archive?.checked && source && source.getBoundingClientRect().top < header.offsetHeight) {
+  function toggleArchive() {
+    if (!archive || !source) return;
+    const closing = archive.getAttribute("aria-expanded") === "true";
+    archive.setAttribute("aria-expanded", String(!closing));
+    if (closing && source.getBoundingClientRect().top < header.offsetHeight) {
       source.scrollIntoView({ behavior: "instant" });
     }
   }
-  source?.addEventListener("change", returnToHighlights);
+  archive?.addEventListener("click", toggleArchive);
   revealPatch();
   window.addEventListener("hashchange", revealPatch);
   const nav = header.querySelector("nav")!;
@@ -112,7 +114,7 @@ export function trackSections(header: HTMLElement, root: boolean) {
   reduced.addEventListener("change", measure);
   return () => {
     stopJumps();
-    source?.removeEventListener("change", returnToHighlights);
+    archive?.removeEventListener("click", toggleArchive);
     document.documentElement.style.removeProperty("--mast");
     window.removeEventListener("hashchange", revealPatch);
     cancelAnimationFrame(frame);

@@ -15,13 +15,12 @@ async page => {
       await page.evaluate(() => document.fonts.ready);
 
       const patches = page.locator(".change:visible");
-      const choices = page.locator(".scope input");
-      await choices.first().check();
+      const toggle = page.locator(".scope");
       check(await patches.count() === 3, "Expected three featured fixes");
-      await choices.first().focus();
-      await page.keyboard.press("ArrowRight");
+      await toggle.focus();
+      await page.keyboard.press("Space");
       check(await patches.count() === await page.locator(".change").count(), "Incomplete merge list");
-      await page.keyboard.press("ArrowLeft");
+      await page.keyboard.press("Enter");
       check(await patches.count() === 3, "Could not return to selected fixes");
 
       await page.locator("[data-expand]").click();
@@ -32,7 +31,7 @@ async page => {
           await new Promise(resolve => requestAnimationFrame(resolve));
           const issues = [];
           let previous;
-          for (const el of document.querySelectorAll(".mast nav a, .quick a, .proof, .project, .scope input, summary, .change, [data-expand], .reach a, .sources a, .foot a")) {
+          for (const el of document.querySelectorAll(".mast nav a, .quick a, .proof, .project, .scope, summary, .change, [data-expand], .reach a, .sources a, .foot a")) {
             const rect = el.getBoundingClientRect();
             if (!rect.width) continue;
             if (rect.left < 0 || rect.right > innerWidth + 1 || rect.height < 44 || rect.width < 44) {

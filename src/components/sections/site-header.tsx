@@ -12,7 +12,7 @@ export function SiteHeader() {
   const root = path === "/";
   const bar = useRef<HTMLElement>(null);
 
-  useEffect(() => trackSections(bar.current!, root), [root]);
+  useEffect(() => trackSections(bar.current!, path === "/"), [path]);
 
   return (
     <header className="mast" ref={bar}>

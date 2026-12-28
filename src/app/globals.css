@@ -163,49 +163,42 @@ dt, .entry h3, .bio h3, .repository h3, .topic-name {
   letter-spacing: -.025em;
 }
 
-/* The choice belongs to the heading. Only links to merged work live below the rule. */
-.scope {
-  display: grid;
-  position: relative;
-  grid-template-columns: repeat(2,1fr);
-  min-width: 0;
-  border-radius: 11px;
-  background: #efefec;
-  padding: 4px;
-  isolation: isolate;
-}
-.scope::before {
-  content: "";
-  position: absolute;
-  inset: 4px;
-  width: calc(50% - 4px);
-  background: white;
-  border-radius: 8px;
-  box-shadow: 0 1px 3px #25281b21, 0 0 0 1px #25281b0a;
-  transition: transform 250ms var(--ease);
-  z-index: -1;
-}
-.scope:has([value=all]:checked)::before { transform: translateX(100%); }
-.scope label {
-  position: relative;
-  display: grid;
-  place-items: center;
-  padding-inline: .9rem;
-  min-height: 36px;
+/* One text action per section. The scale sits on the type's optical centre. */
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: end;
+  gap: .68rem;
+  min-height: 44px;
+  min-width: 44px;
+  cursor: pointer;
+  color: var(--link);
   font-size: 1rem;
   font-weight: 520;
   letter-spacing: -.02em;
-  color: var(--body);
+  text-decoration: underline;
+  text-underline-offset: .28em;
+  text-decoration-color: color-mix(in srgb,currentColor 45%,white);
 }
-.scope input { position: absolute; inset: -4px 0; width: 100%; height: calc(100% + 8px); opacity: 0; cursor: pointer; }
-.scope input:checked + span { color: var(--ink); }
-@media (hover: hover) { .scope label:hover span { color: var(--link); } }
-.scope label:has(:focus-visible) { outline: 2px solid var(--link); border-radius: 8px; }
-@media (forced-colors: active) {
-  .scope input:checked + span { text-decoration: underline; }
-  .scope label { border: 1px solid; }
+.action:is(:hover,:focus-visible) { text-decoration-color: currentColor; }
+.scale { display: flex; gap: 2px; align-items: end; height: 16px; }
+.scale i {
+  display: block;
+  width: 2px;
+  height: 100%;
+  background: currentColor;
+  border-radius: 1px;
+  transform: scaleY(.42);
+  transform-origin: bottom;
+  opacity: .33;
+  transition: transform 220ms var(--ease), opacity 220ms;
 }
-#open-source:has([value=selected]:checked) :is(.repository:not([data-lead]),.change[data-extra],.patch-sources) { display: none; }
+.scope[aria-expanded=true] i, .scale i[data-selected] { transform: none; opacity: 1; }
+.scope[aria-expanded=false] .when-open, .scope[aria-expanded=true] .when-closed { display: none; }
+@media (scripting: none) { .action { display: none; } }
+@media not all and (scripting: none) {
+  #open-source:has(.scope[aria-expanded=false]) :is(.repository:not([data-lead]),.change[data-extra],.patch-sources) { display: none; }
+}
 .repository, .change, summary {
   display: grid;
   gap: 20px;
@@ -232,10 +225,10 @@ dt, .entry h3, .bio h3, .repository h3, .topic-name {
 .repository:has(.change:first-child:is(:hover,:focus-visible)) h3 { color: var(--link); }
 .merge-note { margin-top: 2px; color: var(--body); }
 @media (min-height: 560px) {
-  #open-source:has([value=all]:checked) {
+  #open-source:has(.scope[aria-expanded=true]) {
     --patch-head: 5.75rem;
   }
-  #open-source:has([value=all]:checked) .section-title {
+  #open-source:has(.scope[aria-expanded=true]) .section-title {
     position: sticky;
     top: var(--mast);
     background: white;
@@ -370,8 +363,8 @@ a.entry:is(:hover,:focus-visible) h3 { text-decoration: underline; text-underlin
   .change:first-child:focus-visible { outline: none; }
   .repository:has(.change:first-child:focus-visible) { outline: 2px solid var(--link); outline-offset: 2px; }
   .merge-note { margin-top: 0; font-size: .9375rem; }
-  .scope { max-width: 100%; }
-  .scope label { font-size: .9375rem; padding-inline: .55rem; }
+  .action { gap: 8px; }
+  .scale { gap: 1px; }
   .topic summary { grid-template-columns: 56px 1fr auto 16px; gap: 3px 14px; }
   .topic summary::after { grid-area: 1/4/3; }
   .mark { grid-area: 1/1/3; }
@@ -414,7 +407,7 @@ a.entry:is(:hover,:focus-visible) h3 { text-decoration: underline; text-underlin
   .pick { --art: 29%; padding-left: calc(var(--art) + 12px); }
 
   .topic summary { column-gap: 8px; grid-template-columns: 42px 1fr auto 14px; }
-  .scope label { padding-inline: .25rem; }
+  .action { font-size: .9375rem; }
   .section-title :is(h1,h2) { font-size: 1.5625rem; }
   .reach > div { display: flex; gap: 0 18px; }
 }
@@ -555,6 +548,6 @@ a.entry:is(:hover,:focus-visible) h3 { text-decoration: underline; text-underlin
   .topic summary::after, .topic[open] > summary:has(.mobile-sketch)::after { grid-area: 1/2; }
   .reach > div { display: flex; }
   .merge-note { max-width: none; }
-  #open-source:has([value=all]:checked) .section-title { position: static; }
+  #open-source:has(.scope[aria-expanded=true]) .section-title { position: static; }
   .repository, .change { scroll-margin-top: 0; }
 }

@@ -1,3 +1,4 @@
+import { Scale } from "./scale";
 import { changes, contributions, profile } from "@/data/github";
 
 // Keep each link in one place in the DOM. The full list keeps related fixes together.
@@ -17,19 +18,13 @@ export function OpenSource({ standalone = false }: { standalone?: boolean }) {
           <Title>Open source</Title>
           <p className="merge-note">Merged pull requests</p>
         </div>
-        <fieldset className="scope">
-          <legend className="sr-only">Merged pull requests to display</legend>
-          <label>
-            <input type="radio" name="merges" value="selected" defaultChecked={!standalone} />
-            <span>Selected</span>
-          </label>
-          <label>
-            <input type="radio" name="merges" value="all" defaultChecked={standalone} />
-            <span>All {changes.length}</span>
-          </label>
-        </fieldset>
+        <button className="scope action" type="button" aria-controls="merged" aria-expanded={standalone}>
+          <Scale count={changes.length} selected={leading.size} />
+          <span className="when-closed">Show all {changes.length}</span>
+          <span className="when-open">Show fewer</span>
+        </button>
       </div>
-      <div className="patches">
+      <div className="patches" id="merged">
         {repos.map(repo => {
           const group = changes.filter(c => c.repo === repo);
           const first = group.find(c => c.number === leading.get(repo));

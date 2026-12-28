@@ -70,7 +70,10 @@ const patchTags = home.match(/<a class="change"[^>]*>/g) ?? [];
 assert.equal(patchTags.length, prs.length);
 assert.equal(patchTags.filter(tag => !tag.includes("data-extra")).length, 3);
 assert.equal(home.match(/<section class="repository"[^>]*data-lead/g)?.length, 3);
-assert.equal(home.match(/type="radio"[^>]*name="merges"/g)?.length, 2);
+const toggle = home.match(/<button class="scope action"[^>]+>[\s\S]*?<\/button>/)?.[0];
+assert.match(toggle, /aria-expanded="false"/);
+assert.equal(toggle.match(/<i\b/g)?.length, prs.length);
+assert.equal(toggle.match(/data-selected/g)?.length, 3);
 assert.ok(home.includes('href="#paradox"'), "The award must link to the project");
 
 const ids = [...home.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
