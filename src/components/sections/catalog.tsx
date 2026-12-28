@@ -26,7 +26,7 @@ export function Highlights({ standalone }: SectionProps) {
         {picks.map(({ id, Figure }) => {
           const project = projectIndex.find(p => p.id === id)!;
           return (
-            <a className="pick" href={project.href} key={id}>
+            <a className="pick" id={id} href={project.href} key={id}>
               <Figure />
               <SmallFigure id={id} />
               <h3>{project.title}</h3>
@@ -45,7 +45,7 @@ const topics: Record<string, [string, string]> = {
   timing: ["Timing", "Late data, retry loops and missed connections"],
   measurements: ["Measurement", "Sampling gaps, ambiguous totals and outages"],
   repositories: ["Models & visualizations", "Story logic, song data and supply chains"],
-  applied: ["Applied work", "Shipment delays, incident analysis and a 3D puzzle"],
+  applied: ["Data & simulation", "Shipments, adoption, outages and a 3D puzzle"],
 };
 
 function Topic({ id, count, firstSketch, standalone, children }: SectionProps & {
@@ -113,7 +113,7 @@ export function ProjectList({ standalone }: SectionProps) {
           </section>
         </Topic>
         <Topic id="applied" count={resumeProjects.length + 1} standalone={standalone}>
-          <section className="collection" id="applied" aria-label="Applied work">
+          <section className="collection" id="applied" aria-label={topics.applied[0]}>
             <article className="entry" id="paradox">
               <h3>{hackathon.title}</h3>
               <p>{hackathon.summary}</p>

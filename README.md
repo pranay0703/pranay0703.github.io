@@ -7,9 +7,15 @@ The site is a Next.js static export. Use Node 22 and run `npm ci` followed by
 
 ## Reading the page
 
-The homepage includes every entry in the static HTML. Link to `#projects`,
-`#open-source`, `#resume` or `#contact` for a direct jump. Older paths
-still serve the same sections from shared components.
+The homepage shows three projects and three merged changes before the full
+index. Every entry is in the exported HTML. Link directly to `#open-source`,
+`#projects`, `#about`, `#contact` or an experiment such as `#rollword`.
+Older paths still serve the full sections. The original `#resume` link
+goes to About.
+
+Each topic uses a native disclosure. Visitors can open one or several
+topics without scripts. The optional “Expand all” control opens the whole
+project list. The mobile drawing uses the same SVG as the desktop margin.
 
 The three featured projects come from the catalog. Each remaining experiment
 has a drawing in [sketches.tsx](src/components/sections/sketches.tsx).

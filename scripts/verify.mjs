@@ -49,11 +49,31 @@ for (const id of sections) {
 }
 assert.ok(home.includes('id="contact"') && home.includes('id="resume"'), "Keep contact and legacy résumé bookmarks");
 assert.doesNotMatch(home, />Résumé</i);
-assert.equal(home.match(/<details class="topic"/g)?.length, catalog.groups.length + 2);
-assert.equal(home.match(/<svg class="sketch"/g)?.length, experiments.length - 2,
-  "Every experiment outside the two featured studies needs a drawing");
-const applied = home.split('id="applied"')[1].split("</section>")[0];
-assert.equal(applied.match(/<article /g)?.length, 4, "Expected three applied projects and the hackathon");
+// Verify the short reading path separately from the complete index.
+const topics = [...home.matchAll(/<details class="topic" data-topic="([^"]+)">([\s\S]*?)<\/details>/g)];
+assert.equal(topics.length, catalog.groups.length + 2, "Every topic starts collapsed");
+const featured = [...home.matchAll(/<a class="pick" id="([^"]+)"/g)].map(match => match[1]);
+assert.equal(featured.length, 3);
+const visible = home.split('<details class="patches">')[0];
+assert.equal(visible.match(/class="change"/g)?.length, 3, "Keep three individual fixes in the overview");
+assert.ok(home.includes('href="#paradox"'), "The award must link to the project");
+
+const ids = [...home.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
+assert.equal(ids.length, new Set(ids).size, "Ambiguous fragment or drawing ID");
+for (const slug of [...experiments, ...catalog.projects.map(p => p.repo)]) {
+  assert.ok(ids.includes(slug), `Missing bookmark for ${slug}`);
+}
+for (const [, id, html] of topics) {
+  const count = Number(html.match(/class="count">(\d+)/)?.[1]);
+  assert.equal(count, html.match(/class="entry"/g)?.length, `Check the ${id} count`);
+  if (id === "applied") assert.equal(count, 4, "Keep the applied projects and the hackathon");
+  const group = catalog.groups.find(group => group.id === id);
+  if (!group) continue;
+  const rows = group.items.filter(item => !featured.includes(item.slug));
+  const drawings = Array.from(html.matchAll(/id="drawing-([^"]+)"/g), m => m[1]);
+  assert.deepEqual(drawings, rows.map(item => item.slug), `Check drawing order in ${id}`);
+  assert.ok(html.includes(`<use href="#drawing-${drawings[0]}"`), `Missing phone drawing in ${id}`);
+}
 assert.doesNotMatch(home, /Atlas Checkout Refresh|Northstar Storyboard|Mercury Ops Canvas/);
 checkPage("projects", publicProjects);
 checkPage("open-source", prs);
