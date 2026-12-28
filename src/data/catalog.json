@@ -1,0 +1,284 @@
+{
+  "groups": [
+    {
+      "id": "storage",
+      "name": "Storage",
+      "items": [
+        {
+          "slug": "cutledger",
+          "title": "A backup that never existed",
+          "summary": "Pick any two tables and they could have come from the same backup. Add the third and no commit fits."
+        },
+        {
+          "slug": "save_recovery",
+          "title": "Recovering a two-slot save",
+          "summary": "Two crashes leave the same pointer behind. Which copy can the reader trust?"
+        },
+        {
+          "slug": "rollword",
+          "title": "Two credits, one balance",
+          "summary": "Send one credit through each version of the client. Both receipts survive, but the balance shows only one credit."
+        },
+        {
+          "slug": "query_rehearsal",
+          "title": "Six rows to reproduce a slow query",
+          "summary": "A SQLite query slows down after an index disappears. How many rows can we delete and still reproduce the slowdown?"
+        },
+        {
+          "slug": "suffixstate",
+          "title": "What the snapshot forgot",
+          "summary": "Two orders look identical until shipment. A single extra bit lets the new reader tell them apart."
+        }
+      ]
+    },
+    {
+      "id": "releases",
+      "name": "Releases & compatibility",
+      "items": [
+        {
+          "slug": "roundpanel",
+          "title": "The order of addition",
+          "summary": "How did NumPy group twelve numbers to add them up? Twelve different trees fit all 32 years of NOAA data."
+        },
+        {
+          "slug": "mergegrid",
+          "title": "Which backports can ship together?",
+          "summary": "Keep a chosen FastAPI and Starlette pair. Which other versions have to go so every remaining pair meets the release requirements?"
+        },
+        {
+          "slug": "buildbraid",
+          "title": "Same files, different price",
+          "summary": "Edit the same two files in opposite orders. The final code matches, but one build displays $4 and the other $7."
+        },
+        {
+          "slug": "wirecaps",
+          "title": "Two packets, one dictionary",
+          "summary": "A bigger dictionary saves 37 bytes of payload. Once we pay to send the dictionary too, the smaller one wins by 166 bytes."
+        },
+        {
+          "slug": "intenttags",
+          "title": "How much must two editors share?",
+          "summary": "Two clients edit offline. How few tags can they send and still let a third party reconcile the edits?"
+        }
+      ]
+    },
+    {
+      "id": "timing",
+      "name": "Timing",
+      "items": [
+        {
+          "slug": "watermarks",
+          "title": "After the watermark",
+          "summary": "An earthquake record arrives after its window closes. Count every delivery order that could have dropped it."
+        },
+        {
+          "slug": "join_timing",
+          "title": "What held up checkout?",
+          "summary": "Two services log the same finish time on different clocks. Two extra timers reveal which service finished last, or whether they tied."
+        },
+        {
+          "slug": "skewproof",
+          "title": "Retrying in lockstep",
+          "summary": "Two clients finish on their own and stall together. Find a retry schedule that works regardless of which starts first."
+        },
+        {
+          "slug": "tzprobe",
+          "title": "Four calendars, three invitations",
+          "summary": "Three recurring meetings reveal which of four time zone databases a calendar uses."
+        },
+        {
+          "slug": "connections",
+          "title": "The last connection",
+          "summary": "Which flight would you book without knowing the delays? Compare seven days of actual arrivals."
+        }
+      ]
+    },
+    {
+      "id": "measurements",
+      "name": "Measurements",
+      "items": [
+        {
+          "slug": "scrapetwins",
+          "title": "Latency across a restart",
+          "summary": "298 of 945 requests took over 150 ms. The simulated histograms and totals put the count anywhere from 162 to 416."
+        },
+        {
+          "slug": "stack_samples",
+          "title": "What the sampler missed",
+          "summary": "Six call histories fit the same profile. Choosing where to look next saves a stack inspection."
+        },
+        {
+          "slug": "sumfork",
+          "title": "Before you quote the total",
+          "summary": "Is the dot in 1.397 a decimal point or a thousands separator? Two questions settle the total in a CSV file."
+        },
+        {
+          "slug": "exposure",
+          "title": "Time above the line",
+          "summary": "A tide gauge takes a reading every six minutes. Where would one more reading tell us the most about time above a threshold?"
+        },
+        {
+          "slug": "outage",
+          "title": "Did the meter go dark?",
+          "summary": "Four rounded averages fit 5,564 possible histories. Only one hides an eight-tick outage."
+        }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "repo": "vstreamcheck",
+      "title": "vstreamcheck",
+      "summary": "Give a parser one byte at a time, then break the stream. This V library reproduces four bugs I fixed in the standard library."
+    },
+    {
+      "repo": "neurosymbolic_storyteller",
+      "title": "Neurosymbolic Storyteller",
+      "summary": "Checks a story draft for contradictions in the timeline and in what it says about each character."
+    },
+    {
+      "repo": "Fightsongviz",
+      "title": "Sonic Coliseum",
+      "summary": "An interactive 3D view of college fight songs, built with JavaScript and Three.js."
+    },
+    {
+      "repo": "Job-rec-platform",
+      "title": "Job recommendations",
+      "summary": "A test bed for ranking job matches and auditing the recommendations."
+    },
+    {
+      "repo": "PolyLens360-",
+      "title": "PolyLens 360",
+      "summary": "Models how a portfolio responds when market prices and liquidity change together."
+    },
+    {
+      "repo": "rare-disease-ai",
+      "title": "Rare disease search",
+      "summary": "Explores how a knowledge graph can guide retrieval of rare disease information."
+    },
+    {
+      "repo": "dark-pool-fraud-detection",
+      "title": "Trading patterns in dark pools",
+      "summary": "Models sequences of trades as a graph to look for unusual activity."
+    },
+    {
+      "repo": "multi-echelon-inventory-optimizer",
+      "title": "Inventory across warehouses",
+      "summary": "Combines demand forecasts and replenishment policies across a supply network."
+    }
+  ],
+  "contributions": [
+    {
+      "repo": "jenkinsci/build-timestamp-plugin",
+      "name": "Jenkins · Build Timestamp",
+      "changes": [
+        {
+          "number": 128,
+          "summary": "Taught Jenkins to read extra timestamps saved by older versions of the plugin."
+        },
+        {
+          "number": 127,
+          "summary": "Kept extra timestamps on reload even when the saved configuration omitted the optional time shift."
+        }
+      ]
+    },
+    {
+      "repo": "jenkinsci/testng-plugin-plugin",
+      "name": "Jenkins · TestNG",
+      "changes": [
+        {
+          "number": 516,
+          "summary": "Saving a TestNG job used to switch the threshold from a count to a percentage. Jenkins now keeps the selected unit."
+        }
+      ]
+    },
+    {
+      "repo": "mopidy/mopidy-mpd",
+      "name": "Mopidy",
+      "changes": [
+        {
+          "number": 110,
+          "summary": "When a radio stream changes tracks, the queue now shows the live title only on the entry that’s playing."
+        },
+        {
+          "number": 109,
+          "summary": "MPD clients can now sort tracks by the artist’s sort name and albums by the album artist’s sort name."
+        }
+      ]
+    },
+    {
+      "repo": "vlang/v",
+      "name": "V",
+      "changes": [
+        {
+          "number": 37722,
+          "summary": "In TOML, the quoted key “list[0]” and the first item of the list used to return the same value. The lookup now respects the quotes."
+        },
+        {
+          "number": 37707,
+          "summary": "Accepted forwarded SMTP recipients and added the missing MIME version to single-part messages."
+        },
+        {
+          "number": 36300,
+          "summary": "A valid one-byte CBOR file now decodes even when the next read signals the end of the file."
+        },
+        {
+          "number": 36276,
+          "summary": "Buffered reads now preserve the original error. A failed peek also leaves unread bytes available."
+        },
+        {
+          "number": 36288,
+          "summary": "Fixed the XML parser so a closing tag can span several reads, even with a one-byte buffer."
+        },
+        {
+          "number": 33903,
+          "summary": "A stream could return two bytes, fail, and still report a successful copy. V now passes the error back to the caller."
+        }
+      ]
+    },
+    {
+      "repo": "marimo-team/marimo",
+      "name": "marimo",
+      "changes": [
+        {
+          "number": 8682,
+          "summary": "Typing a number beside a slider now reruns the cell immediately, even when dragging the slider delays updates."
+        }
+      ]
+    },
+    {
+      "repo": "dagster-io/dagster",
+      "name": "Dagster",
+      "changes": [
+        {
+          "number": 33577,
+          "summary": "Kept double underscores in dlt table names so Dagster can find row counts and column metadata."
+        }
+      ]
+    },
+    {
+      "repo": "mckinsey/vizro",
+      "name": "Vizro",
+      "changes": [
+        {
+          "number": 1634,
+          "summary": "Added a Venn diagram to the visual vocabulary gallery to show how groups overlap."
+        },
+        {
+          "number": 1637,
+          "summary": "Shaded monthly balances above and below zero to show surpluses and deficits."
+        }
+      ]
+    },
+    {
+      "repo": "confident-ai/deepeval",
+      "name": "DeepEval",
+      "changes": [
+        {
+          "number": 2524,
+          "summary": "When every token falls below the probability cutoff, the evaluator now uses the raw score instead of dividing by zero."
+        }
+      ]
+    }
+  ]
+}
