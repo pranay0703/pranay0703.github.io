@@ -7,7 +7,7 @@ function Dot({ x, y, r = 6, hollow = false }: { x: number; y: number; r?: number
 }
 
 function Label({ x, y, children }: { x: number; y: number; children: ReactNode }) {
-  return <text x={x} y={y} stroke="none">{children}</text>;
+  return <text x={x} y={y} stroke="none" fill="currentColor" textAnchor="middle">{children}</text>;
 }
 
 function Fork({ left, right, source }: { left: string; right: string; source: string }) {

@@ -400,9 +400,9 @@ a.entry:is(:hover,:focus-visible) h3 { text-decoration: underline; text-underlin
   .topic[open] > summary:has(.mobile-sketch) .topic-name { grid-area: 1/1; }
   .topic[open] > summary:has(.mobile-sketch)::after { grid-area: 1/3; }
   .topic[open] .figure.mobile-sketch { display: block; color: var(--accent); border-radius: 8px; grid-area: 1/2; }
-  .mobile-sketch use { font-size: 19px; }
+  .mobile-sketch use { font: 500 20px var(--font-geist-mono), monospace; }
   .experiments .entry::before { left: -10px; top: 17px; }
-  .experiments, .experiments .entry { scroll-margin-top: 116px; }
+  .experiments, .experiments .entry { scroll-margin-top: 104px; }
 }
 @media (max-height: 520px) {
   .plate, .topic[open] > summary:has(.mobile-sketch) { position: static; }

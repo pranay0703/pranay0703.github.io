@@ -28,9 +28,16 @@ export function trackSections(header: HTMLElement, root: boolean) {
     const y = Math.max(0, window.scrollY);
     const line = header.offsetHeight + 64;
     const end = y + innerHeight >= document.documentElement.scrollHeight - 2;
-    const index = root
-      ? end ? links.length - 1 : Math.max(0, sections.findLastIndex(s => s && s.getBoundingClientRect().top <= line))
-      : sections.findIndex((s, i) => i > 0 && s);
+    let index = sections.findIndex((section, i) => i > 0 && section);
+    if (root) {
+      index = Math.max(0, sections.findLastIndex(s => s && s.getBoundingClientRect().top <= line));
+      if (end) {
+        // On tall displays the final two links may share the same scroll limit.
+        const target = sections.findIndex(s => s && "#" + s.id === location.hash &&
+          s.getBoundingClientRect().top >= header.offsetHeight);
+        index = target >= 0 ? target : links.length - 1;
+      }
+    }
 
     // Hand off the portrait when both centers coincide. No layout changes on scroll.
     const previousDock = dock;
@@ -83,6 +90,7 @@ export function trackSections(header: HTMLElement, root: boolean) {
   tabs.forEach(tab => resize.observe(tab));
   measure();
   window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("hashchange", schedule);
   reduced.addEventListener("change", measure);
   return () => {
     stopJumps();
@@ -91,6 +99,7 @@ export function trackSections(header: HTMLElement, root: boolean) {
     header.style.removeProperty("--label");
     resize.disconnect();
     window.removeEventListener("scroll", schedule);
+    window.removeEventListener("hashchange", schedule);
     reduced.removeEventListener("change", measure);
   };
 }

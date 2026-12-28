@@ -1,7 +1,8 @@
 export function trackIllustrations(root: HTMLElement) {
   const mast = document.querySelector<HTMLElement>(".mast")!;
   const groups = Array.from(root.querySelectorAll<HTMLElement>(".experiments"), group => {
-    const summary = group.closest("details")!.querySelector("summary")!;
+    const topic = group.closest("details")!;
+    const summary = topic.querySelector("summary")!;
     const miniature = summary.querySelector("use")!;
     const entries = [...group.querySelectorAll<HTMLElement>(".entry")];
     const sketches = group.querySelectorAll("svg");
@@ -18,6 +19,7 @@ export function trackIllustrations(root: HTMLElement) {
     }
 
     function read() {
+      if (!topic.open) return;
       const box = group.getBoundingClientRect();
       if (!box.height || box.bottom < 0 || box.top > innerHeight) return;
       const rect = summary.getBoundingClientRect();
@@ -68,6 +70,19 @@ export function trackIllustrations(root: HTMLElement) {
     button.textContent = allOpen() ? "Collapse all" : "Expand all";
     schedule();
   }
+  function keepPlace(event: MouseEvent) {
+    const summary = (event.target as Element).closest("summary");
+    if (!summary) return;
+    const topic = summary.closest("details")!;
+    const top = topic.getBoundingClientRect().top;
+    // On mobile the heading is also the close control. Return it to the same
+    // screen position before its expanded content leaves the document.
+    if (topic.open && top < mast.offsetHeight) {
+      window.scrollBy({ top: top - mast.offsetHeight, behavior: "instant" });
+    } else if (!topic.open && summary.getBoundingClientRect().bottom > innerHeight - 140) {
+      summary.scrollIntoView({ block: "center" });
+    }
+  }
   function toggleAll() {
     const open = !allOpen();
     topics.forEach(topic => { topic.open = open; });
@@ -75,6 +90,7 @@ export function trackIllustrations(root: HTMLElement) {
   }
   button.hidden = false;
   button.addEventListener("click", toggleAll);
+  root.addEventListener("click", keepPlace);
   root.addEventListener("toggle", sync, true);
   sync();
   const resize = new ResizeObserver(schedule);
@@ -82,6 +98,7 @@ export function trackIllustrations(root: HTMLElement) {
   window.addEventListener("scroll", schedule, { passive: true });
   return () => {
     button.removeEventListener("click", toggleAll);
+    root.removeEventListener("click", keepPlace);
     root.removeEventListener("toggle", sync, true);
     cancelAnimationFrame(frame);
     resize.disconnect();
