@@ -1,4 +1,5 @@
-import { Contact, OpenSource, ProjectList, Resume } from "@/components/sections/catalog";
+import { Highlights, OpenSource, ProjectList } from "@/components/sections/catalog";
+import { About, Contact } from "@/components/sections/about";
 import { Avatar } from "@/components/sections/avatar";
 import { siteConfig } from "@/data/site";
 
@@ -9,9 +10,10 @@ export default function HomePage() {
         <Avatar />
         <h1>{siteConfig.name}</h1>
       </header>
-      <ProjectList />
+      <Highlights />
       <OpenSource />
-      <Resume />
+      <ProjectList />
+      <About />
       <Contact />
     </>
   );

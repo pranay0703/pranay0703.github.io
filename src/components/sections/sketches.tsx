@@ -161,7 +161,7 @@ function sketch(id: string) {
 export function Sketch({ id, index }: { id: string; index: number }) {
   return (
     <svg className="sketch" data-view={index === 0 ? "" : undefined} viewBox="0 0 320 156" aria-hidden="true">
-      <g fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round">
+      <g id={`drawing-${id}`} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round">
         {sketch(id)}
       </g>
     </svg>

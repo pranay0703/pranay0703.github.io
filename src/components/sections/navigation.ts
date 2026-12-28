@@ -2,10 +2,9 @@ import { sectionJumps } from "./jumps";
 
 export const links = [
   ["home", "Home"],
-  ["projects", "Projects"],
   ["open-source", "Open source"],
-  ["resume", "Résumé"],
-  ["contact", "Contact"],
+  ["projects", "Projects"],
+  ["about", "About"],
 ];
 
 export function trackSections(header: HTMLElement, root: boolean) {

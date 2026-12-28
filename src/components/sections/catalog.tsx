@@ -1,9 +1,11 @@
+import { changes, contributions, groups, lab, profile, projectIndex, projects } from "@/data/github";
+import { hackathon, resumeProjects } from "@/data/resume";
+import { IntervalFigure, StreamFigure, TreeFigure, SmallFigure } from "./figures";
 import { Reading } from "./reading";
 import { Sketch } from "./sketches";
-import { contributions, changes, groups, lab, profile, projectIndex, projects } from "@/data/github";
-import { hackathon, resumeEducation, resumeExperience, resumeProjects, resumePublications, resumeTechnicalSkills } from "@/data/resume";
-import { siteConfig } from "@/data/site";
-import { IntervalFigure, StreamFigure, TreeFigure } from "./figures";
+import { TopicMark } from "./topic-mark";
+
+type SectionProps = { standalone?: boolean };
 
 const picks = [
   { id: "vstreamcheck", Figure: StreamFigure },
@@ -15,88 +17,142 @@ function selected(id: string) {
   return picks.some(pick => pick.id === id);
 }
 
-type SectionProps = { standalone?: boolean };
-
-export function ProjectList({ standalone }: SectionProps) {
+export function Highlights({ standalone }: SectionProps) {
   const Title = standalone ? "h1" : "h2";
   return (
-    <>
-      <section className="selection">
-        <Title>Selected projects</Title>
-        <div className="picks">
-          {picks.map(({ id, Figure }) => {
-            const project = projectIndex.find(p => p.id === id)!;
-            return (
-              <a className="pick" href={project.href} key={id}>
-                <Figure />
-                <h3>{project.title}</h3>
-                <p>{project.summary}</p>
-              </a>
-            );
-          })}
-        </div>
-      </section>
-      <section className="chapter" id="projects">
-        <div className="section-title">
-          <h2>More projects</h2>
-          <nav aria-label="Experiment resources">
-            <a href={lab}>Counterexample Lab</a>
-            <a href={`${lab}/blob/main/benchmarks/RESULTS.md`}>Benchmarks</a>
-          </nav>
-        </div>
-        <Reading>
-          {groups.map(({ id, name, items }) => {
-            const rows = items.filter(item => !selected(item.slug));
-            return (
-              <section className="group experiments" key={id} id={id}>
+    <section className="selection">
+      <Title>Selected projects</Title>
+      <div className="picks">
+        {picks.map(({ id, Figure }) => {
+          const project = projectIndex.find(p => p.id === id)!;
+          return (
+            <a className="pick" href={project.href} key={id}>
+              <Figure />
+              <SmallFigure id={id} />
+              <h3>{project.title}</h3>
+              <p>{project.summary}</p>
+            </a>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+const topics: Record<string, [string, string]> = {
+  storage: ["Storage & recovery", "Backups, crashes and missing transactions"],
+  releases: ["Compatibility", "Version conflicts, build order and offline edits"],
+  timing: ["Timing", "Late data, retry loops and missed connections"],
+  measurements: ["Measurement", "Sampling gaps, ambiguous totals and outages"],
+  repositories: ["Models & visualizations", "Story logic, song data and supply chains"],
+  applied: ["Applied work", "Shipment delays, incident analysis and a 3D puzzle"],
+};
+
+function Topic({ id, count, firstSketch, standalone, children }: SectionProps & {
+  id: string; count: number; firstSketch?: string; children: React.ReactNode;
+}) {
+  const [title, hint] = topics[id];
+  return (
+    <details className="topic" data-topic={id} open={standalone}>
+      <summary>
+        <TopicMark topic={id} />
+        <span className="topic-name">{title}</span>
+        <span className="hint">{hint}</span>
+        <span className="count">{count}<span> projects</span></span>
+        {firstSketch && (
+          <svg className="mobile-sketch figure" viewBox="0 0 320 156" aria-hidden="true">
+            <use href={`#drawing-${firstSketch}`} />
+          </svg>
+        )}
+      </summary>
+      {children}
+    </details>
+  );
+}
+
+const otherProjects = projects.filter(p => !selected(p.repo));
+
+export function ProjectList({ standalone }: SectionProps) {
+  return (
+    <section className="chapter" id="projects">
+      <div className="section-title">
+        <h2>More projects</h2>
+        <button type="button" data-expand="" hidden>Expand all</button>
+      </div>
+      <Reading>
+        {groups.map(({ id, name, items }) => {
+          const rows = items.filter(item => !selected(item.slug));
+          return (
+            <Topic key={id} id={id} count={rows.length} firstSketch={rows[0].slug} standalone={standalone}>
+              <section className="group experiments" id={id} aria-label={name}>
                 <div className="plate">
-                  <h3>{name}</h3>
                   <div className="figure">
                     {rows.map(({ slug }, i) => <Sketch key={slug} id={slug} index={i} />)}
                   </div>
                 </div>
                 <div className="entries">
                   {rows.map(({ slug, title, summary }, i) => (
-                    <a key={slug} className="entry" data-view={i === 0 ? "" : undefined} href={`${lab}/tree/main/${slug}`}>
-                      <h4>{title}</h4>
+                    <a key={slug} className="entry" id={slug} data-view={i === 0 ? "" : undefined} href={`${lab}/tree/main/${slug}`}>
+                      <h3>{title}</h3>
                       <p>{summary}</p>
                     </a>
                   ))}
                 </div>
               </section>
-            );
-          })}
-        </Reading>
-        <section className="group" id="repositories">
-          <h3>Other repositories</h3>
-          <div>
-            {projects.filter(p => !selected(p.repo)).map(p => (
-              <a className="entry" key={p.repo} href={`${profile}/${p.repo}`}>
-                <h4>{p.title}</h4>
+            </Topic>
+          );
+        })}
+        <Topic id="repositories" count={otherProjects.length} standalone={standalone}>
+          <section className="collection" id="repositories" aria-label={topics.repositories[0]}>
+            {otherProjects.map(p => (
+              <a className="entry" id={p.repo} key={p.repo} href={`${profile}/${p.repo}`}>
+                <h3>{p.title}</h3>
                 <p>{p.summary}</p>
               </a>
             ))}
-          </div>
-        </section>
-        <section className="group" id="applied">
-          <h3>Applied work</h3>
-          <div>
+          </section>
+        </Topic>
+        <Topic id="applied" count={resumeProjects.length + 1} standalone={standalone}>
+          <section className="collection" id="applied" aria-label="Applied work">
+            <article className="entry" id="paradox">
+              <h3>{hackathon.title}</h3>
+              <p>{hackathon.summary}</p>
+              <small>{hackathon.award}</small>
+            </article>
             {resumeProjects.map(({ title, stack, summary }) => (
               <article className="entry" key={title}>
-                <h4>{title}</h4>
+                <h3>{title}</h3>
                 <p>{summary}</p>
                 <small>{stack}</small>
               </article>
             ))}
-            <article className="entry" id="paradox">
-              <h4>{hackathon.title}</h4>
-              <p>{hackathon.summary}</p>
-              <small>{hackathon.award}</small>
-            </article>
-          </div>
-        </section>
-      </section>
-    </>
+          </section>
+        </Topic>
+      </Reading>
+      <nav className="sources" aria-label="Experiment resources">
+        <a href={lab}>Counterexample Lab</a>
+        <a href={`${lab}/blob/main/benchmarks/RESULTS.md`}>Benchmarks</a>
+      </nav>
+    </section>
+  );
+}
+
+// Three changes that can be understood from the symptom alone.
+const featured = [
+  ["vlang/v", 33903],
+  ["jenkinsci/testng-plugin-plugin", 516],
+  ["marimo-team/marimo", 8682],
+] as const;
+const highlights = featured.map(([repo, number]) => changes.find(c => c.repo === repo && c.number === number)!);
+const rest = changes.filter(change => !highlights.includes(change));
+
+function Patch({ change, id }: { change: (typeof changes)[number]; id?: string }) {
+  return (
+    <a className="change" id={id} href={change.href}>
+      <strong>{change.name}</strong>
+      <span>{change.summary}</span>
+      <span className="number">#{change.number}</span>
+    </a>
   );
 }
 
@@ -107,100 +163,29 @@ export function OpenSource({ standalone }: SectionProps) {
       <div className="section-title">
         <Title>Open source</Title>
         <span className="merged">{changes.length} merged pull requests</span>
-        <a href="https://github.com/search?q=author%3Apranay0703+is%3Apr+is%3Aopen+is%3Apublic&type=pullrequests">Open pull requests</a>
       </div>
-      {contributions.map(({ repo, name }) => (
-        <section key={repo} className="group patches" id={repo.split("/")[1]}>
-          <h3>{name}</h3>
-          <div>
-            {changes.filter(c => c.repo === repo).map(({ href, number, summary }) => (
-              <a className="change" key={href} href={href}>
-                <span>#{number}</span>
-                <p>{summary}</p>
-              </a>
-            ))}
-            {repo === "vlang/v" && (
-              <a className="resource" href={`${profile}/vstreamcheck/blob/main/examples/probe.v`}>Reproduce the four reader bugs</a>
-            )}
-          </div>
-        </section>
+      {highlights.map(change => (
+        <Patch change={change} key={change.href}
+          id={rest.some(c => c.repo === change.repo) ? undefined : change.repo.split("/")[1]} />
       ))}
-    </section>
-  );
-}
-
-export function Resume({ standalone }: SectionProps) {
-  const Title = standalone ? "h1" : "h2";
-  return (
-    <section className="chapter" id="resume">
-      <div className="section-title"><Title>Résumé</Title></div>
-      <section className="group" id="experience">
-        <h3>Experience</h3>
+      <details className="patches" open={standalone}>
+        <summary>
+          <span className="closed-label">{rest.length} more merged pull requests</span>
+          <span className="open-label">Show fewer pull requests</span>
+          <span className="hint">{[...new Set(rest.map(c => c.name.split(" · ")[0]))].join(", ")}</span>
+        </summary>
         <div>
-          {resumeExperience.map(item => (
-            <article className="entry" key={item.role}>
-              <h4>{item.organization}</h4>
-              <small>{item.dates} · {item.employmentType}</small>
-              <p>{item.role}</p>
-              <p>{item.bullets.join(" ")}</p>
-            </article>
-          ))}
+          {contributions.map(({ repo }) =>
+            rest.filter(change => change.repo === repo).map((change, i) =>
+              <Patch change={change} key={change.href} id={i === 0 ? repo.split("/")[1] : undefined} />
+            )
+          )}
+          <nav className="sources" aria-label="More on GitHub">
+            <a href={`${profile}/vstreamcheck/blob/main/examples/probe.v`}>Reproduce the four reader bugs</a>
+            <a href="https://github.com/search?q=author%3Apranay0703+is%3Apr+is%3Aopen+is%3Apublic&type=pullrequests">Open pull requests</a>
+          </nav>
         </div>
-      </section>
-      <section className="group" id="education">
-        <h3>Education</h3>
-        <div>
-          {resumeEducation.map(item => (
-            <article className="entry" key={item.institution}>
-              <h4>{item.institution}</h4>
-              <p>{item.degree}</p>
-              <small>{item.dates}</small>
-            </article>
-          ))}
-        </div>
-      </section>
-      <section className="group" id="skills">
-        <h3>Technical skills</h3>
-        <dl>
-          {resumeTechnicalSkills.map(item => (
-            <div key={item.category} className="skill">
-              <dt>{item.category}</dt><dd>{item.details}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-      <section className="group" id="research">
-        <h3>Research</h3>
-        <div>
-          {resumePublications.map(p => (
-            <a className="entry" key={p.href} href={p.href}>
-              <h4>{p.title}</h4>
-              <small>{p.venue} · {p.year}</small>
-            </a>
-          ))}
-          {standalone && <p>{hackathon.title} · {hackathon.award}</p>}
-        </div>
-      </section>
-    </section>
-  );
-}
-
-export function Contact({ standalone }: SectionProps) {
-  const Title = standalone ? "h1" : "h2";
-  return (
-    <section className="chapter" id="contact">
-      <div className="section-title"><Title>Contact</Title></div>
-      <div className="group">
-        <div>
-          <h3>{siteConfig.location}</h3>
-          <p>{siteConfig.availability}</p>
-        </div>
-        <div>
-          {siteConfig.links.map(({ href, label, note }) => (
-            <a className="address" href={href} key={label}><span>{label}</span><strong>{note}</strong></a>
-          ))}
-        </div>
-      </div>
+      </details>
     </section>
   );
 }

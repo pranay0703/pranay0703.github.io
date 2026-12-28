@@ -1,7 +1,8 @@
 export function trackIllustrations(root: HTMLElement) {
   const mast = document.querySelector<HTMLElement>(".mast")!;
   const groups = Array.from(root.querySelectorAll<HTMLElement>(".experiments"), group => {
-    const plate = group.querySelector<HTMLElement>(".plate")!;
+    const summary = group.closest("details")!.querySelector("summary")!;
+    const miniature = summary.querySelector("use")!;
     const entries = [...group.querySelectorAll<HTMLElement>(".entry")];
     const sketches = group.querySelectorAll("svg");
     let active = 0;
@@ -12,14 +13,15 @@ export function trackIllustrations(root: HTMLElement) {
       sketches[active].removeAttribute("data-view");
       entries[index].setAttribute("data-view", "");
       sketches[index].setAttribute("data-view", "");
+      miniature.setAttribute("href", `#drawing-${entries[index].id}`);
       active = index;
     }
 
     function read() {
       const box = group.getBoundingClientRect();
-      if (box.bottom < 0 || box.top > innerHeight) return;
-      const rect = plate.getBoundingClientRect();
-      const stacked = rect.width > box.width * .75;
+      if (!box.height || box.bottom < 0 || box.top > innerHeight) return;
+      const rect = summary.getBoundingClientRect();
+      const stacked = getComputedStyle(summary).position === "sticky";
       const top = mast.offsetHeight + (stacked && rect.top <= mast.offsetHeight + 1 ? rect.height : 0);
       const focused = entries.findIndex(entry => entry.matches(":focus-visible"));
       if (focused >= 0) {
@@ -27,7 +29,7 @@ export function trackIllustrations(root: HTMLElement) {
         if (bounds.bottom > top && bounds.top < innerHeight) return show(focused);
       }
       // A fixed reading line lets even the shortest first and last rows take a turn.
-      const line = mast.offsetHeight + (stacked && innerHeight > 520 ? rect.height + 46 : 86);
+      const line = mast.offsetHeight + (stacked ? rect.height + 46 : 86);
       const index = entries.findIndex(entry => entry.getBoundingClientRect().bottom > line);
       show(index === -1 ? entries.length - 1 : index);
     }
@@ -58,10 +60,29 @@ export function trackIllustrations(root: HTMLElement) {
       groups.forEach(group => group.read());
     });
   }
+  // Native disclosures remain usable without the optional bulk control.
+  const button = root.parentElement!.querySelector<HTMLButtonElement>("[data-expand]")!;
+  const topics = [...root.querySelectorAll("details")];
+  const allOpen = () => topics.every(topic => topic.open);
+  function sync() {
+    button.textContent = allOpen() ? "Collapse all" : "Expand all";
+    schedule();
+  }
+  function toggleAll() {
+    const open = !allOpen();
+    topics.forEach(topic => { topic.open = open; });
+    sync();
+  }
+  button.hidden = false;
+  button.addEventListener("click", toggleAll);
+  root.addEventListener("toggle", sync, true);
+  sync();
   const resize = new ResizeObserver(schedule);
   resize.observe(root);
   window.addEventListener("scroll", schedule, { passive: true });
   return () => {
+    button.removeEventListener("click", toggleAll);
+    root.removeEventListener("toggle", sync, true);
     cancelAnimationFrame(frame);
     resize.disconnect();
     window.removeEventListener("scroll", schedule);

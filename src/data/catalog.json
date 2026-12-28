@@ -37,8 +37,8 @@
       "items": [
         {
           "slug": "roundpanel",
-          "title": "The order of addition",
-          "summary": "Twelve ways of adding the monthly CO₂ readings from Mauna Loa matched NumPy’s sums for all 32 years."
+          "title": "How NumPy adds",
+          "summary": "Twelve ways to add Mauna Loa’s monthly CO₂ readings matched NumPy in all 32 years."
         },
         {
           "slug": "mergegrid",
@@ -99,8 +99,8 @@
       "items": [
         {
           "slug": "scrapetwins",
-          "title": "What the histogram missed",
-          "summary": "In four browser traces, 298 of 945 requests took over 150 ms. The histograms allowed as few as 162 or as many as 416."
+          "title": "Counting slow requests",
+          "summary": "298 of 945 requests took over 150 ms. The same counters and totals fit as few as 162 or as many as 416."
         },
         {
           "slug": "stack_samples",
@@ -129,7 +129,7 @@
     {
       "repo": "vstreamcheck",
       "title": "vstreamcheck",
-      "summary": "Give a parser one byte at a time, then break the stream. This V library reproduces four bugs I fixed in the standard library."
+      "summary": "I fed parsers one byte at a time to reproduce four bugs I fixed in V’s standard library."
     },
     {
       "repo": "neurosymbolic_storyteller",
@@ -188,7 +188,7 @@
       "changes": [
         {
           "number": 516,
-          "summary": "Saving a TestNG job used to switch the threshold from a count to a percentage. Jenkins now keeps the selected unit."
+          "summary": "Saving a job no longer turns a test count into a percentage."
         }
       ]
     },
@@ -232,7 +232,7 @@
         },
         {
           "number": 33903,
-          "summary": "A stream could return two bytes, fail, and still report a successful copy. V now passes the error back to the caller."
+          "summary": "A copy that failed after two bytes used to report success. V now returns the error."
         }
       ]
     },
@@ -242,7 +242,7 @@
       "changes": [
         {
           "number": 8682,
-          "summary": "Typing a number beside a slider now reruns the cell immediately, even when dragging the slider delays updates."
+          "summary": "Typing a value runs the cell immediately, even when the slider waits for you to let go."
         }
       ]
     },

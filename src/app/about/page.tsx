@@ -1,7 +1,7 @@
-import { Resume } from "@/components/sections/catalog";
+import { About } from "@/components/sections/about";
 
-export const metadata = { title: "Résumé" };
+export const metadata = { title: "About" };
 
 export default function Page() {
-  return <Resume standalone />;
+  return <About standalone />;
 }

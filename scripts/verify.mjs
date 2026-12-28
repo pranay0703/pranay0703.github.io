@@ -39,7 +39,7 @@ for (const file of readdirSync("out", { recursive: true })) {
 const labLinks = experiments.map(slug => `${lab}/tree/main/${slug}`);
 const publicProjects = [...labLinks, ...catalog.projects.map(p => `${user}/${p.repo}`)];
 checkPage("", [...publicProjects, ...prs]);
-const sections = ["projects", "open-source", "resume", "contact"];
+const sections = ["open-source", "projects", "about"];
 let previous = home.indexOf('class="identity"');
 for (const id of sections) {
   assert.ok(home.includes(`href="#${id}"`), `Navigation must reach #${id} directly`);
@@ -47,6 +47,9 @@ for (const id of sections) {
   assert.ok(index > previous, `Missing or out of order section #${id}`);
   previous = index;
 }
+assert.ok(home.includes('id="contact"') && home.includes('id="resume"'), "Keep contact and legacy résumé bookmarks");
+assert.doesNotMatch(home, />Résumé</i);
+assert.equal(home.match(/<details class="topic"/g)?.length, catalog.groups.length + 2);
 assert.equal(home.match(/<svg class="sketch"/g)?.length, experiments.length - 2,
   "Every experiment outside the two featured studies needs a drawing");
 const applied = home.split('id="applied"')[1].split("</section>")[0];

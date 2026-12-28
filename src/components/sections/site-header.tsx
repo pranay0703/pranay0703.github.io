@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { links, trackSections } from "./navigation";
+import { siteConfig } from "@/data/site";
 import { Avatar } from "./avatar";
 
 export function SiteHeader() {
@@ -24,7 +25,10 @@ export function SiteHeader() {
             : <Link key={id} href={`/#${id}`}>{content}</Link>;
         })}
       </nav>
-      <a className="github" href="https://github.com/pranay0703">GitHub</a>
+      <div className="quick">
+        <a className="github" href="https://github.com/pranay0703">GitHub</a>
+        <a href={siteConfig.links.find(link => link.label === "Email")!.href}>Email</a>
+      </div>
     </header>
   );
 }

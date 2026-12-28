@@ -1,4 +1,4 @@
-import { Contact } from "@/components/sections/catalog";
+import { Contact } from "@/components/sections/about";
 
 export const metadata = { title: "Contact" };
 
