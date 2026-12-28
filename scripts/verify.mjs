@@ -54,8 +54,11 @@ const topics = [...home.matchAll(/<details class="topic" data-topic="([^"]+)">([
 assert.equal(topics.length, catalog.groups.length + 2, "Every topic starts collapsed");
 const featured = [...home.matchAll(/<a class="pick" id="([^"]+)"/g)].map(match => match[1]);
 assert.equal(featured.length, 3);
-const visible = home.split('<details class="patches">')[0];
-assert.equal(visible.match(/class="change"/g)?.length, 3, "Keep three individual fixes in the overview");
+const patchTags = home.match(/<a class="change"[^>]*>/g) ?? [];
+assert.equal(patchTags.length, prs.length);
+assert.equal(patchTags.filter(tag => !tag.includes("data-extra")).length, 3);
+assert.equal(home.match(/<section class="repository"[^>]*data-lead/g)?.length, 3);
+assert.equal(home.match(/type="radio"[^>]*name="merges"/g)?.length, 2);
 assert.ok(home.includes('href="#paradox"'), "The award must link to the project");
 
 const ids = [...home.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);

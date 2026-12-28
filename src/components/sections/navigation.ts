@@ -9,6 +9,16 @@ export const links = [
 
 export function trackSections(header: HTMLElement, root: boolean) {
   const stopJumps = sectionJumps();
+  const archive = document.querySelector<HTMLInputElement>('#open-source input[value="all"]');
+  // Direct links into a filtered list should expose the actual patch.
+  function revealPatch() {
+    const target = document.getElementById(location.hash.slice(1));
+    if (!archive || !target?.closest(".repository") || target.getClientRects().length) return;
+    archive.checked = true;
+    target.scrollIntoView({ behavior: "instant" });
+  }
+  revealPatch();
+  window.addEventListener("hashchange", revealPatch);
   const nav = header.querySelector("nav")!;
   const tabs = [...nav.querySelectorAll("a")];
   const sections = links.map(([id]) => document.getElementById(id));
@@ -94,6 +104,7 @@ export function trackSections(header: HTMLElement, root: boolean) {
   reduced.addEventListener("change", measure);
   return () => {
     stopJumps();
+    window.removeEventListener("hashchange", revealPatch);
     cancelAnimationFrame(frame);
     header.removeAttribute("data-docked");
     header.style.removeProperty("--label");

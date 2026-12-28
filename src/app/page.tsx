@@ -1,4 +1,5 @@
-import { Highlights, OpenSource, ProjectList } from "@/components/sections/catalog";
+import { OpenSource } from "@/components/sections/patches";
+import { Highlights, ProjectList } from "@/components/sections/catalog";
 import { About, Contact } from "@/components/sections/about";
 import { Avatar } from "@/components/sections/avatar";
 import { siteConfig } from "@/data/site";

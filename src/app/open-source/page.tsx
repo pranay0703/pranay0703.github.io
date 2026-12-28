@@ -1,4 +1,4 @@
-import { OpenSource } from "@/components/sections/catalog";
+import { OpenSource } from "@/components/sections/patches";
 
 export const metadata = { title: "Open source" };
 
