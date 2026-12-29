@@ -24,7 +24,7 @@ const { outputFiles } = await build({
 });
 const script = asset("portfolio", ".js", outputFiles[0].contents);
 const pages = [];
-let text = "Pause Play Expand all Collapse all";
+let text = "Pause Play";
 let headings = "";
 let mono = "";
 const references = [];

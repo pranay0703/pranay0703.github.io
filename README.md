@@ -32,9 +32,11 @@ includes every merged change in the exported HTML. Link directly to `#open-sourc
 Older paths still serve the full sections. The original `#resume` link
 goes to About.
 
-Each topic uses a native disclosure. Visitors can open one or several
-topics without scripts. The optional “Expand all” control opens the whole
-project list. The mobile drawing uses the same SVG as the desktop margin.
+The four illustrated topics through Measurement start open. Models & charts
+and Data & simulation start closed. Each heading toggles independently with
+a click, a tap, Enter or Space, including without scripts. Six marks beside
+the index heading reflect the open groups. Phone illustrations reuse the
+same drawings as the desktop margin.
 
 The featured project links come from the catalog. The short captions and
 evidence links live in [catalog.tsx](src/components/sections/catalog.tsx).

@@ -74,8 +74,16 @@ for (const id of sections) {
 assert.ok(home.includes('id="contact"') && home.includes('id="resume"'), "Keep contact and legacy résumé bookmarks");
 assert.doesNotMatch(home, />Résumé</i);
 // Verify the short reading path separately from the complete index.
-const topics = [...home.matchAll(/<details class="topic" data-topic="([^"]+)">([\s\S]*?)<\/details>/g)];
-assert.equal(topics.length, catalog.groups.length + 2, "Every topic starts collapsed");
+function projectTopics(html) {
+  assert.doesNotMatch(html, /data-expand|Expand all|Collapse all/i);
+  const topics = [...html.matchAll(/<details class="topic" data-topic="([^"]+)"([^>]*)>([\s\S]*?)<\/details>/g)];
+  assert.deepEqual(topics.filter(t => t[2].includes("open")).map(t => t[1]),
+    ["storage", "releases", "timing", "measurements"]);
+  assert.equal(topics.length, catalog.groups.length + 2);
+  return topics;
+}
+const topics = projectTopics(home);
+projectTopics(readFileSync("out/projects/index.html", "utf8"));
 const featured = [...home.matchAll(/<article class="pick" id="([^"]+)"/g)].map(match => match[1]);
 assert.equal(featured.length, 3);
 checkPage("", [
@@ -105,7 +113,7 @@ assert.equal(ids.length, new Set(ids).size, "Ambiguous fragment or drawing ID");
 for (const slug of [...experiments, ...catalog.projects.map(p => p.repo)]) {
   assert.ok(ids.includes(slug), `Missing bookmark for ${slug}`);
 }
-for (const [, id, html] of topics) {
+for (const [, id, , html] of topics) {
   const count = Number(html.match(/class="count">(\d+)/)?.[1]);
   assert.equal(count, html.match(/class="entry"/g)?.length, `Check the ${id} count`);
   if (id === "applied") assert.equal(count, 4, "Keep the applied projects and the hackathon");
@@ -114,7 +122,7 @@ for (const [, id, html] of topics) {
   const rows = group.items.filter(item => !featured.includes(item.slug));
   const drawings = Array.from(html.matchAll(/id="drawing-([^"]+)"/g), m => m[1]);
   assert.deepEqual(drawings, rows.map(item => item.slug), `Check drawing order in ${id}`);
-  assert.ok(html.includes(`<use href="#drawing-${drawings[0]}"`), `Missing phone drawing in ${id}`);
+  assert.deepEqual([...html.matchAll(/<use href="#drawing-([^"]+)"/g)].map(m => m[1]), drawings);
 }
 assert.doesNotMatch(home, /Atlas Checkout Refresh|Northstar Storyboard|Mercury Ops Canvas/);
 checkPage("projects", publicProjects);

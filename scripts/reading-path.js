@@ -189,20 +189,38 @@ async page => {
       }
 
       const topics = page.locator(".topic");
-      const scale = page.locator("[data-expand] i");
-      check(await scale.count() === await topics.count(), "Each topic needs a mark");
-      await topics.nth(2).locator("summary").click();
-      await page.waitForSelector("[data-expand] i:nth-child(3)[data-selected]", { state: "attached" });
-      check(await page.locator("[data-expand] i[data-selected]").count() === 1, "Only one topic is open");
-      await page.locator("[data-expand]").click();
-      check(await page.locator(".topic:not([open])").count() === 0, "Missing topic");
+      const scale = page.locator("#projects .section-title .scale i");
+      const checkTopics = async expected => {
+        const states = await topics.evaluateAll(items => items.map(item => +item.open).join(""));
+        check(states === expected, "Wrong open groups at " + width + "px: " + states);
+        await page.waitForFunction(bits => [...document.querySelectorAll("#projects .section-title .scale i")]
+          .map(tick => +tick.hasAttribute("data-selected")).join("") === bits, expected, { timeout: 2000 });
+      };
+      check(await scale.count() === 6 && !await page.locator("#projects .section-title button").count(),
+        "Keep the project indicator independent of the controls");
+      await checkTopics("111100");
+      const timing = topics.nth(2).locator("summary");
+      await timing.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "center" }));
+      await timing.hover();
+      const action = async () => timing.locator(".topic-action span").evaluateAll(words =>
+        words.filter(word => getComputedStyle(word).opacity === "1").map(word => word.textContent).join(""));
+      check(await action() === "Collapse", "Missing collapse action");
+      await timing.click();
+      await checkTopics("110100");
+      check(await action() === "Expand", "Missing expand action");
+      await timing.press("Enter");
+      await checkTopics("111100");
+      await topics.nth(4).locator("summary").press("Space");
+      await checkTopics("111110");
+      await topics.nth(5).locator("summary").press("Enter");
+      await checkTopics("111111");
       for (const size of [16, 20, 24, 32]) {
         const problems = await page.evaluate(async px => {
           document.documentElement.style.fontSize = px + "px";
           await new Promise(resolve => requestAnimationFrame(resolve));
           const issues = [];
           let previous;
-          for (const el of document.querySelectorAll(".mast nav a, .quick a, .proof, .project, .dial-controls button, summary, .change, [data-expand], .reach a, .sources a, .foot a")) {
+          for (const el of document.querySelectorAll(".mast nav a, .quick a, .proof, .project, .dial-controls button, summary, .change, .topic .entry, .reach a, .sources a, .foot a")) {
             const rect = el.getBoundingClientRect();
             if (!rect.width) continue;
             if (rect.left < 0 || rect.right > innerWidth + 1 || rect.height < 44 || rect.width < 44) {

@@ -1,9 +1,10 @@
 export function trackIllustrations(root: HTMLElement) {
   const mast = document.querySelector<HTMLElement>(".mast")!;
+  const hover = matchMedia("(hover: hover)");
   const groups = Array.from(root.querySelectorAll<HTMLElement>(".experiments"), group => {
     const topic = group.closest("details")!;
     const summary = topic.querySelector("summary")!;
-    const miniature = summary.querySelector("use")!;
+    const miniatures = summary.querySelectorAll("use");
     const entries = [...group.querySelectorAll<HTMLElement>(".entry")];
     const sketches = group.querySelectorAll("svg");
     let active = 0;
@@ -14,7 +15,8 @@ export function trackIllustrations(root: HTMLElement) {
       sketches[active].removeAttribute("data-view");
       entries[index].setAttribute("data-view", "");
       sketches[index].setAttribute("data-view", "");
-      miniature.setAttribute("href", `#drawing-${entries[index].id}`);
+      miniatures[active].removeAttribute("data-view");
+      miniatures[index].setAttribute("data-view", "");
       active = index;
     }
 
@@ -37,7 +39,9 @@ export function trackIllustrations(root: HTMLElement) {
     }
 
     function preview(event: Event) {
-      if (event instanceof PointerEvent && event.pointerType !== "mouse") return;
+      // Touch WebKit can synthesize a mouse over a different row after a
+      // scroll. Keep the reading position in charge on touch-only devices.
+      if (event.type === "pointerover" && (!hover.matches || (event as PointerEvent).pointerType !== "mouse")) return;
       const entry = (event.target as Element).closest<HTMLElement>(".entry");
       if (entry) show(entries.indexOf(entry));
     }
@@ -75,21 +79,31 @@ export function trackIllustrations(root: HTMLElement) {
     } else window.removeEventListener("scroll", schedule);
   });
   groups.forEach(({ group }) => observer.observe(group));
-  // Native disclosures remain usable without the optional bulk control.
-  const button = root.parentElement!.querySelector<HTMLButtonElement>("[data-expand]")!;
-  const caption = button.querySelector("[data-caption]")!;
-  const ticks = button.querySelectorAll(".scale i");
+  const ticks = root.parentElement!.querySelectorAll(".section-title .scale i");
   const topics = [...root.querySelectorAll("details")];
-  const allOpen = () => topics.every(topic => topic.open);
   function sync() {
-    caption.textContent = allOpen() ? "Collapse all" : "Expand all";
     ticks.forEach((tick, i) => tick.toggleAttribute("data-selected", topics[i].open));
     schedule();
+  }
+
+  // A tap toggles immediately. Briefly show the next available action on
+  // devices without hover, without stealing focus or delaying navigation.
+  let feedback: HTMLElement | undefined;
+  let timeout = 0;
+  function clearFeedback() {
+    clearTimeout(timeout);
+    feedback?.removeAttribute("data-feedback");
+    feedback = undefined;
   }
   function keepPlace(event: MouseEvent) {
     const summary = (event.target as Element).closest("summary");
     if (!summary) return;
     const topic = summary.closest("details")!;
+    clearFeedback();
+    const touch = ("pointerType" in event && event.pointerType === "touch") || !hover.matches;
+    feedback = summary;
+    summary.setAttribute("data-feedback", "");
+    timeout = window.setTimeout(clearFeedback, touch ? 1250 : 360);
     const top = topic.getBoundingClientRect().top;
     // On mobile the heading is also the close control. Return it to the same
     // screen position before its expanded content leaves the document.
@@ -99,20 +113,13 @@ export function trackIllustrations(root: HTMLElement) {
       summary.scrollIntoView({ block: "center" });
     }
   }
-  function toggleAll() {
-    const open = !allOpen();
-    topics.forEach(topic => { topic.open = open; });
-    sync();
-  }
-  button.hidden = false;
-  button.addEventListener("click", toggleAll);
   root.addEventListener("click", keepPlace);
   root.addEventListener("toggle", sync, true);
   sync();
   const resize = new ResizeObserver(schedule);
   resize.observe(root);
   return () => {
-    button.removeEventListener("click", toggleAll);
+    clearFeedback();
     root.removeEventListener("click", keepPlace);
     root.removeEventListener("toggle", sync, true);
     cancelAnimationFrame(frame);

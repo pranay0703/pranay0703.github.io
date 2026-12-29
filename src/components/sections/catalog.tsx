@@ -74,20 +74,30 @@ const topics: Record<string, [string, string]> = {
   applied: ["Data & simulation", "Shipments, adoption, outages and a 3D puzzle"],
 };
 
-function Topic({ id, count, firstSketch, standalone, children }: SectionProps & {
-  id: string; count: number; firstSketch?: string; children: React.ReactNode;
+function Topic({ id, count, drawings, children }: {
+  id: string; count: number; drawings?: string[]; children: React.ReactNode;
 }) {
   const [title, hint] = topics[id];
   return (
-    <details className="topic" data-topic={id} open={standalone}>
+    <details className="topic" data-topic={id} open={!!drawings}>
       <summary>
         <TopicMark topic={id} />
         <span className="topic-name">{title}</span>
         <span className="hint">{hint}</span>
-        <span className="count">{count}<span> projects</span></span>
-        {firstSketch && (
+        <span className="topic-meta">
+          <span className="count">{count} projects</span>
+          <span className="topic-action" aria-hidden="true">
+            <span>Expand</span><span>Collapse</span>
+          </span>
+        </span>
+        <svg className="topic-caret" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="m4 7 6 6 6-6" />
+        </svg>
+        {drawings && (
           <svg className="mobile-sketch figure" viewBox="0 0 320 156" aria-hidden="true">
-            <use href={`#drawing-${firstSketch}`} />
+            {drawings.map((slug, i) => (
+              <use key={slug} href={`#drawing-${slug}`} data-view={i === 0 ? "" : undefined} />
+            ))}
           </svg>
         )}
       </summary>
@@ -98,21 +108,18 @@ function Topic({ id, count, firstSketch, standalone, children }: SectionProps & 
 
 const otherProjects = projects.filter(p => !selected(p.repo));
 
-export function ProjectList({ standalone }: SectionProps) {
+export function ProjectList() {
   return (
     <section className="chapter" id="projects">
       <div className="section-title">
         <h2>Project index</h2>
-        <button className="action" type="button" data-expand="" hidden>
-          <Scale count={groups.length + 2} />
-          <span data-caption="">Expand all</span>
-        </button>
+        <Scale count={groups.length + 2} selected={groups.length} />
       </div>
       <Reading>
         {groups.map(({ id, name, items }) => {
           const rows = items.filter(item => !selected(item.slug));
           return (
-            <Topic key={id} id={id} count={rows.length} firstSketch={rows[0].slug} standalone={standalone}>
+            <Topic key={id} id={id} count={rows.length} drawings={rows.map(row => row.slug)}>
               <section className="group experiments" id={id} aria-label={name}>
                 <div className="plate">
                   <div className="figure">
@@ -131,7 +138,7 @@ export function ProjectList({ standalone }: SectionProps) {
             </Topic>
           );
         })}
-        <Topic id="repositories" count={otherProjects.length} standalone={standalone}>
+        <Topic id="repositories" count={otherProjects.length}>
           <section className="collection" id="repositories" aria-label={topics.repositories[0]}>
             {otherProjects.map(p => (
               <a className="entry" id={p.repo} key={p.repo} href={`${profile}/${p.repo}`}>
@@ -141,7 +148,7 @@ export function ProjectList({ standalone }: SectionProps) {
             ))}
           </section>
         </Topic>
-        <Topic id="applied" count={resumeProjects.length + 1} standalone={standalone}>
+        <Topic id="applied" count={resumeProjects.length + 1}>
           <section className="collection" id="applied" aria-label={topics.applied[0]}>
             <article className="entry" id="paradox">
               <h3>{hackathon.title}</h3>
