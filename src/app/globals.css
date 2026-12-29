@@ -21,7 +21,7 @@
   scroll-padding-top: calc(var(--mast) + 24px);
 }
 @media (prefers-reduced-motion: no-preference) {
-  :root { scroll-behavior: smooth; }
+  :root[data-smooth] { scroll-behavior: smooth; }
 }
 :root { overflow-x: clip; }
 body { color: var(--ink); background: white; font-family: var(--font-inter), sans-serif; }

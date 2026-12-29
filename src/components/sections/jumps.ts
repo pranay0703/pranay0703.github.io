@@ -9,8 +9,12 @@ export function sectionJumps() {
   function jump(event: MouseEvent) {
     if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey ||
         event.altKey || event.shiftKey || reduced.matches) return;
-    const link = (event.target as Element).closest<HTMLAnchorElement>('.mast nav a[href^="#"], .foot a[href^="#"]');
+    // Let incoming bookmarks land immediately. WebKit can otherwise animate
+    // toward an obsolete position while the initial layout is settling.
+    const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
     if (!link) return;
+    root.setAttribute("data-smooth", "");
+    if (!link.matches(".mast nav a, .foot a")) return;
     const target = document.getElementById(link.hash.slice(1));
     if (!target) return;
 
@@ -32,5 +36,8 @@ export function sectionJumps() {
   }
 
   document.addEventListener("click", jump);
-  return () => document.removeEventListener("click", jump);
+  return () => {
+    root.removeAttribute("data-smooth");
+    document.removeEventListener("click", jump);
+  };
 }

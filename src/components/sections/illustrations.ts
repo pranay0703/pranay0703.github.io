@@ -110,7 +110,8 @@ export function trackIllustrations(root: HTMLElement) {
     if (topic.open && top < mast.offsetHeight) {
       window.scrollBy({ top: top - mast.offsetHeight, behavior: "instant" });
     } else if (!topic.open && summary.getBoundingClientRect().bottom > innerHeight - 140) {
-      summary.scrollIntoView({ block: "center" });
+      const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+      summary.scrollIntoView({ block: "center", behavior });
     }
   }
   root.addEventListener("click", keepPlace);
