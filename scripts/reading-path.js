@@ -69,9 +69,14 @@ async page => {
             const list = document.querySelector("#merged");
             const top = () => list.querySelector(".change").getBoundingClientRect().top;
             const before = top();
+            // Native document motion is observable before any scroll callback runs.
             window.scrollBy({ top: delta, behavior: "instant" });
+            if (Math.abs(before - top() - delta) > 1) return false;
             await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-            return Math.abs(before - top() - delta) <= 1 && !list.scrollTop && !list.scrollLeft;
+            const frame = document.querySelector(".reader-track").getBoundingClientRect();
+            const middle = document.elementFromPoint(innerWidth / 2, frame.top + frame.height / 2);
+            return Math.abs(before - top() - delta) <= 1 && !list.scrollTop && !list.scrollLeft &&
+              middle.closest(".change") && getComputedStyle(list).overflowY === "visible";
           }, distance);
           check(await shift(315) && await shift(-315), "Page and contributions drifted apart at " + width);
         }
@@ -81,7 +86,8 @@ async page => {
         const next = page.getByRole("button", { name: "Next pull request" });
         const count = await patches.count();
         check(count > 3, "Missing dial at " + width);
-        await dial.scrollIntoViewIfNeeded();
+        const framed = await section.evaluate(el => el.hasAttribute("data-reader"));
+        if (!framed) await dial.scrollIntoViewIfNeeded();
         const hint = page.locator(".dial-hint");
         check(await hint.evaluate(el => getComputedStyle(el).opacity === "1"), "Missing scroll hint");
         check(await patches.first().evaluate(row => {
@@ -92,7 +98,8 @@ async page => {
         for (let i = 0; i <= count - 3; i++) {
           if (i) await page.keyboard.press("Enter");
           const readable = await dial.evaluate(el => {
-            const rect = el.getBoundingClientRect();
+            const frame = el.closest("[data-reader]")?.querySelector(".reader-track");
+            const rect = (frame ?? el).getBoundingClientRect();
             const inset = parseFloat(getComputedStyle(el).paddingTop);
             return [...el.querySelectorAll(".change")].flatMap((row, n) => {
               const box = row.getBoundingClientRect();
@@ -101,20 +108,30 @@ async page => {
             });
           });
           check(readable.join() === [i, i + 1, i + 2].join(), "Incorrect window at " + width + " step " + i);
-          const edges = await dial.locator("[data-edge]").evaluateAll(items => items.map(item => item.dataset.edge));
-          check(edges.join() === (i === 0 ? "bottom" : "top"), "Wrong blur edge at step " + i);
-          const previews = dial.locator("[data-edge] .patch-content");
-          check(await previews.evaluateAll(items => items.length > 0 && items.every(item => {
-            const style = getComputedStyle(item);
-            return style.transform === "none" && style.filter.startsWith("blur(");
-          })), "Previews should stay flat and blurred");
+          if (framed) {
+            check(await section.evaluate((el, start) => {
+              const frame = el.querySelector(".reader-track");
+              const style = getComputedStyle(frame, "::before");
+              const list = el.querySelector(".patch-list");
+              return frame.hasAttribute("data-leading") === start && style.maskImage !== "none" &&
+                style.backdropFilter.startsWith("blur(") && getComputedStyle(list).translate === "none";
+            }, i === 0), "Expected a stationary blur over native page content");
+          } else {
+            const edges = await dial.locator("[data-edge]").evaluateAll(items => items.map(item => item.dataset.edge));
+            check(edges.join() === (i === 0 ? "bottom" : "top"), "Wrong blur edge at step " + i);
+            const previews = dial.locator("[data-edge] .patch-content");
+            check(await previews.evaluateAll(items => items.length > 0 && items.every(item => {
+              const style = getComputedStyle(item);
+              return style.transform === "none" && style.filter.startsWith("blur(");
+            })), "Previews should stay flat and blurred");
+          }
           check(await page.locator(".dial-controls i[data-selected]").count() === 3, "Incorrect progress marks");
         }
         check(await hint.evaluate(el => getComputedStyle(el).opacity === "0"), "Scroll hint remained visible");
         check(await next.getAttribute("aria-disabled") === "true", "Missing end of list");
         check(await dial.evaluate(el => {
           const end = el.querySelector(".change:last-child").getBoundingClientRect().bottom;
-          return Math.abs(end - el.nextElementSibling.getBoundingClientRect().top) <= 1;
+          return Math.abs(end - el.closest("section").querySelector(".patch-sources").getBoundingClientRect().top) <= 1;
         }), "Extra space after the last pull request");
         await prev.click();
         check(await next.getAttribute("aria-disabled") === "false", "Could not go back");

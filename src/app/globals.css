@@ -306,7 +306,6 @@ dt, .entry h3, .bio h3, .profile h3, .repo-name, .topic-name {
 .change:is(:hover,:focus-visible) .number { text-decoration-color: currentColor; }
 .change:is(:hover,:focus-visible) .repo-name { color: var(--link); }
 /* Keep scrolling and fading from invalidating the styles of every row. */
-@property --shift { syntax: "<length>"; initial-value: 0px; inherits: false; }
 @property --progress { syntax: "<number>"; initial-value: 0; inherits: false; }
 @property --edge-opacity { syntax: "<number>"; initial-value: 0; inherits: false; }
 [data-dial] {
@@ -354,23 +353,95 @@ dt, .entry h3, .bio h3, .profile h3, .repo-name, .topic-name {
   .dial-controls .scale { display: none; }
 }
 
-/* Only the compact window sticks. The page supplies the exact distance
-   between the first and last views, then carries the window away. */
+/* The rows stay in normal page flow. Two sticky layers frame a three-row
+   opening without translating text or introducing another scroll container. */
+.reader-head, .reader-foot { display: contents; }
+.reader-track { display: none; max-height: 100svh; }
 @media screen {
   [data-reader] { scroll-margin-top: calc(var(--dock) - var(--mast) - 24px); }
-  [data-reader]::after { content: ""; display: block; height: var(--travel); }
-  [data-reader] .contribution-window { position: sticky; top: var(--dock); }
-  [data-reader] [data-dial] { overflow: clip; }
-  [data-reader] .patch-list { translate: 0 var(--shift, 0px); }
+  [data-reader] .contribution-window {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: clip;
+    margin-inline: -12px;
+    padding-inline: 12px;
+    isolation: isolate;
+  }
+  [data-reader] .contribution-window > * { grid-area: 1 / 1; }
+  [data-reader] #merged {
+    height: auto;
+    overflow: visible;
+    margin: var(--caption) 0 var(--links);
+    padding: 0;
+    mask-image: none;
+    background: none;
+  }
+  [data-reader] #merged:focus-visible { outline: none; }
+  [data-reader]:has(#merged:focus-visible) .reader-track { outline: 2px solid var(--link); outline-offset: 2px; }
+  [data-reader] :is(.reader-head, .reader-foot) {
+    display: flex;
+    flex-direction: column;
+    align-self: start;
+    position: sticky;
+    top: var(--dock);
+    height: var(--window);
+    z-index: 1;
+    pointer-events: none;
+  }
+  [data-reader] .reader-foot { justify-content: flex-end; }
+  [data-reader] :is(.section-title, .patch-sources) {
+    position: relative;
+    background: white;
+    pointer-events: auto;
+  }
+  [data-reader] .section-title { margin-bottom: 0; padding-bottom: 16px; }
+  [data-reader] .section-title::before, [data-reader] .patch-sources::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    height: 100vh;
+    background: white;
+  }
+  [data-reader] .section-title::before { bottom: 100%; }
+  [data-reader] .patch-sources::after { top: 100%; }
+  [data-reader] .reader-track {
+    display: block;
+    position: relative;
+    flex: 1;
+    margin: 0 -12px var(--links) 0;
+    background: linear-gradient(#e2e7ef 0 0) right 1px top / 1px 100% no-repeat;
+  }
+  [data-reader] .reader-track::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    width: 3px;
+    height: var(--thumb);
+    background: #a3b6d9;
+    transform: translateY(var(--marker, 0px));
+    transition: transform 140ms ease-out;
+  }
+  [data-reader] .reader-track::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--preview);
+    background: linear-gradient(white, transparent);
+    -webkit-backdrop-filter: blur(1.6px);
+    backdrop-filter: blur(1.6px);
+    mask-image: linear-gradient(black 55%, transparent);
+  }
+  [data-reader] [data-leading]::before {
+    inset-block: auto 0;
+    background: linear-gradient(transparent, white);
+    mask-image: linear-gradient(transparent, black 45%);
+  }
   /* The standalone page has no Projects section to scroll into. */
   [data-reader]:only-child { padding-bottom: max(0px, 100lvh - var(--dock) - var(--window) - 100px); }
 }
 @media (max-width: 760px), (pointer: coarse) {
   .dial-hint { display: none; }
-  .patch-content { padding-block: 16px; row-gap: 6px; }
-  @media (max-height: 700px) {
-    .patch-content { padding-block: 12px; row-gap: 4px; }
-  }
+  .patch-content { padding-block: clamp(10px, 5svh - 22px, 16px); row-gap: 6px; }
   @container (width < 19em) {
     #open-source .section-title { grid-template-columns: 1fr auto; }
     .dial-controls:not([hidden]) { grid-area: 1 / 2; }

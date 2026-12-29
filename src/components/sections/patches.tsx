@@ -12,23 +12,26 @@ export function OpenSource({ standalone = false }: { standalone?: boolean }) {
   return (
     <section className="chapter" id="open-source">
       <div className="contribution-window">
-        <div className="section-title">
-          <Title>Open source</Title>
-          <div className="merge-line">
-            <p className="merge-note" id="merge-label">Merged pull requests</p>
-            <div className="dial-controls" hidden>
-              <span className="dial-hint" aria-hidden="true">Scroll over rows</span>
-              <button type="button" aria-controls="merged" aria-label="Previous pull request">
-                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 13 6-6 6 6" /></svg>
-              </button>
-              <Scale count={entries.length} selected={3} />
-              <button type="button" aria-controls="merged" aria-label="Next pull request">
-                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 7 6 6 6-6" /></svg>
-              </button>
-              <span className="sr-only" id="dial-help">Use the buttons or up and down arrow keys to browse more pull requests.</span>
-              <span className="sr-only" role="status" />
+        <div className="reader-head">
+          <div className="section-title">
+            <Title>Open source</Title>
+            <div className="merge-line">
+              <p className="merge-note" id="merge-label">Merged pull requests</p>
+              <div className="dial-controls" hidden>
+                <span className="dial-hint" aria-hidden="true">Scroll over rows</span>
+                <button type="button" aria-controls="merged" aria-label="Previous pull request">
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 13 6-6 6 6" /></svg>
+                </button>
+                <Scale count={entries.length} selected={3} />
+                <button type="button" aria-controls="merged" aria-label="Next pull request">
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 7 6 6 6-6" /></svg>
+                </button>
+                <span className="sr-only" id="dial-help">Use the buttons or up and down arrow keys to browse more pull requests.</span>
+                <span className="sr-only" role="status" />
+              </div>
             </div>
           </div>
+          <div className="reader-track" aria-hidden="true" />
         </div>
         <div className="patches" id="merged" role="region" aria-labelledby="merge-label">
           <div className="patch-list">
@@ -47,10 +50,12 @@ export function OpenSource({ standalone = false }: { standalone?: boolean }) {
             })}
           </div>
         </div>
-        <nav className="sources patch-sources" aria-label="More on GitHub">
-          <a href={`${profile}?tab=repositories`}>Repositories</a>
-          <a href="https://github.com/search?q=author%3Apranay0703+is%3Apr+is%3Aopen+is%3Apublic&type=pullrequests">Open pull requests</a>
-        </nav>
+        <div className="reader-foot">
+          <nav className="sources patch-sources" aria-label="More on GitHub">
+            <a href={`${profile}?tab=repositories`}>Repositories</a>
+            <a href="https://github.com/search?q=author%3Apranay0703+is%3Apr+is%3Aopen+is%3Apublic&type=pullrequests">Open pull requests</a>
+          </nav>
+        </div>
       </div>
     </section>
   );

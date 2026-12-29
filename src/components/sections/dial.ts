@@ -33,14 +33,17 @@ function bindList(viewport: HTMLElement, controls: HTMLElement, mobile: MediaQue
   const section = viewport.closest("section")!;
   const panel = section.querySelector<HTMLElement>(".contribution-window")!;
   const mast = document.querySelector<HTMLElement>(".mast")!;
+  const title = panel.querySelector<HTMLElement>(".section-title")!;
+  const links = panel.querySelector<HTMLElement>(".patch-sources")!;
+  const track = panel.querySelector<HTMLElement>(".reader-track")!;
   const list = viewport.querySelector<HTMLElement>(".patch-list")!;
   const rows = [...list.querySelectorAll("a")];
   const marks = [...controls.querySelectorAll("i")];
   const [back, next] = controls.querySelectorAll("button");
   const status = controls.querySelector<HTMLElement>('[role="status"]')!;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const visible = 3;
-  const last = rows.length - visible;
+  let visible = 3;
+  let last = rows.length - visible;
   if (last <= 0) return () => {};
 
   let dock = 0;
@@ -60,8 +63,7 @@ function bindList(viewport: HTMLElement, controls: HTMLElement, mobile: MediaQue
   const offsetFor = (index: number) => Math.max(0, index * step - peek);
   const clamp = (n: number) => Math.max(0, Math.min(last, n));
 
-  // A sticky window moves relative to its section by exactly the distance
-  // travelled. No touch handlers, snap points or momentum hand-off.
+  // Phone rows scroll natively. Only the controls follow the reading position.
   let previousOffset = -1;
   const render = () => {
     if (!step) return;
@@ -71,7 +73,6 @@ function bindList(viewport: HTMLElement, controls: HTMLElement, mobile: MediaQue
       offset = delta < 1 ? 0 : delta >= offsetFor(last) - 1 ? offsetFor(last) : delta;
       if (offset === previousOffset) return;
       previousOffset = offset;
-      list.style.setProperty("--shift", -offset + "px");
     }
     const start = offset <= 0;
     const end = offset >= offsetFor(last) - 1;
@@ -79,39 +80,45 @@ function bindList(viewport: HTMLElement, controls: HTMLElement, mobile: MediaQue
     // Row controls land on device pixels, which may be fractional in CSS.
     position = start ? 0 : end ? last : clamp(Math.abs(raw - Math.round(raw)) * step < 1 ? Math.round(raw) : raw);
     const index = Math.round(position);
-    const travel = Math.min(offsetFor(last), Math.max(0, offset));
-    viewport.style.setProperty("--progress", String(travel / offsetFor(last)));
+    if (!dock) {
+      const travel = Math.min(offsetFor(last), Math.max(0, offset));
+      viewport.style.setProperty("--progress", String(travel / offsetFor(last)));
+    }
     if (startState !== start) {
       startState = start;
       viewport.toggleAttribute("data-start", start);
+      track.toggleAttribute("data-leading", start);
       back.setAttribute("aria-disabled", String(start));
     }
     if (endState !== end) {
       endState = end;
       next.setAttribute("aria-disabled", String(end));
     }
-    const opacity = Math.max(0, 1 - position);
-    if (opacity !== previousOpacity) {
-      previousOpacity = opacity;
-      viewport.style.setProperty("--edge-opacity", String(opacity));
-    }
-
-    // Only the previews crossing the edge need a filter or an attribute change.
-    rows.forEach((row, i) => {
-      const above = position - i;
-      const bottom = start && i === visible;
-      const inFade = above > .45 && above < 2;
-      if (bottom || inFade) {
-        const edge = bottom ? "bottom" : "top";
-        if (row.dataset.edge !== edge) row.dataset.edge = edge;
-        const intensity = bottom ? 1 : Math.min(1, (above - .45) / .55);
-        row.style.setProperty("--edge-blur", String(intensity));
-      } else if (row.dataset.edge) {
-        delete row.dataset.edge;
-        row.style.removeProperty("--edge-blur");
+    if (!dock) {
+      const opacity = Math.max(0, 1 - position);
+      if (opacity !== previousOpacity) {
+        previousOpacity = opacity;
+        viewport.style.setProperty("--edge-opacity", String(opacity));
       }
-    });
+
+      // Only the previews crossing the edge need a filter or an attribute change.
+      rows.forEach((row, i) => {
+        const above = position - i;
+        const bottom = start && i === visible;
+        const inFade = above > .45 && above < 2;
+        if (bottom || inFade) {
+          const edge = bottom ? "bottom" : "top";
+          if (row.dataset.edge !== edge) row.dataset.edge = edge;
+          const intensity = bottom ? 1 : Math.min(1, (above - .45) / .55);
+          row.style.setProperty("--edge-blur", String(intensity));
+        } else if (row.dataset.edge) {
+          delete row.dataset.edge;
+          row.style.removeProperty("--edge-blur");
+        }
+      });
+    }
     if (index === first) return;
+    if (dock) track.style.setProperty("--marker", offsetFor(index) * portion + "px");
     rows.forEach((row, i) => {
       const shown = i >= index && i < index + visible;
       if (first >= 0 && shown === (i >= first && i < first + visible)) return;
@@ -163,10 +170,7 @@ function bindList(viewport: HTMLElement, controls: HTMLElement, mobile: MediaQue
     if (dock) {
       const before = previousOffset;
       render();
-      if (before !== previousOffset) {
-        stopIntro();
-        queueSettle();
-      }
+      if (before !== previousOffset) queueSettle();
       return;
     }
     if (mobile.matches) return;
@@ -248,9 +252,9 @@ function bindList(viewport: HTMLElement, controls: HTMLElement, mobile: MediaQue
     dock = 0;
     section.removeAttribute("data-reader");
     section.style.removeProperty("--dock");
-    section.style.removeProperty("--travel");
     section.style.removeProperty("--window");
-    list.style.removeProperty("--shift");
+    section.style.removeProperty("--caption");
+    section.style.removeProperty("--links");
   };
   const reset = () => {
     undock();
@@ -281,7 +285,7 @@ function bindList(viewport: HTMLElement, controls: HTMLElement, mobile: MediaQue
   const measure = () => {
     const height = list.getBoundingClientRect().height / rows.length;
     // Leave a route past the list on short screens and with enlarged text.
-    if (!mobile.matches && height * visible + 180 > innerHeight) {
+    if (!mobile.matches && height * 3 + 180 > innerHeight) {
       if (step) reset();
       return;
     }
@@ -291,32 +295,52 @@ function bindList(viewport: HTMLElement, controls: HTMLElement, mobile: MediaQue
       destination = undefined;
       step = height;
       peek = Math.min(54, step * .7);
-      portion = (visible + peek / step) / rows.length;
       controls.hidden = false;
       viewport.tabIndex = 0;
       viewport.setAttribute("aria-describedby", "dial-help");
       viewport.style.setProperty("--step", step + "px");
       viewport.style.setProperty("--peek", peek + "px");
-      viewport.style.setProperty("--portion", String(portion));
       viewport.setAttribute("data-dial", "");
     }
-    // If the whole window cannot fit (landscape or large type), keep the
-    // native vertical list and let the surrounding page scroll normally.
-    const windowHeight = panel.offsetHeight;
-    const room = innerHeight - mast.offsetHeight - windowHeight;
+    // Use the small viewport height so browser controls appearing during a
+    // swipe never change the row count. Keep two rows on shorter phones.
+    const caption = title.getBoundingClientRect().height + parseFloat(getComputedStyle(title).marginBottom);
+    const footer = links.getBoundingClientRect().height;
+    const available = parseFloat(getComputedStyle(track).maxHeight) || innerHeight;
+    const space = available - mast.offsetHeight - caption - footer - peek;
+    const count = mobile.matches && space < step * 3 + 32 && space >= step * 2 + 32 ? 2 : 3;
+    const opening = step * count + peek;
+    const windowHeight = caption + opening + footer;
+    const room = space - step * count;
     const top = mobile.matches && room >= 32 ? mast.offsetHeight + Math.min(48, Math.floor(room / 2)) : 0;
-    if (top) section.style.setProperty("--window", windowHeight + "px");
-    if (!changed && top === dock) {
+    const countChanged = count !== visible;
+    visible = count;
+    last = rows.length - visible;
+    portion = opening / (rows.length * step);
+    viewport.style.setProperty("--portion", String(portion));
+    if (top) {
+      section.style.setProperty("--caption", caption + "px");
+      section.style.setProperty("--links", footer + "px");
+      section.style.setProperty("--window", windowHeight + "px");
+      track.style.setProperty("--preview", peek + "px");
+      track.style.setProperty("--thumb", opening * portion + "px");
+    }
+    if (!changed && !countChanged && top === dock) {
       if (dock) render();
       return;
     }
-    const saved = Math.max(0, first);
+    const saved = clamp(first);
     previousOffset = -1;
     if (top) {
+      if (!dock) {
+        rows.forEach(row => {
+          delete row.dataset.edge;
+          row.style.removeProperty("--edge-blur");
+        });
+      }
       dock = top;
       viewport.scrollTop = 0;
       section.style.setProperty("--dock", dock + "px");
-      section.style.setProperty("--travel", offsetFor(last) + "px");
       section.setAttribute("data-reader", "");
     } else {
       undock();
@@ -333,7 +357,8 @@ function bindList(viewport: HTMLElement, controls: HTMLElement, mobile: MediaQue
     resizeFrame = requestAnimationFrame(measure);
   });
   observer.observe(list);
-  observer.observe(panel);
+  observer.observe(title);
+  observer.observe(links);
   observer.observe(mast);
   measure();
   // A fragment below the list may have scrolled against the full HTML list
@@ -351,7 +376,7 @@ function bindList(viewport: HTMLElement, controls: HTMLElement, mobile: MediaQue
   // Lift the list as one piece without changing scrollTop or the edge effects.
   const intro = new IntersectionObserver(([entry]) => {
     if (entry.intersectionRatio < .6) return;
-    if (step && first === 0 && !reduced.matches) viewport.setAttribute("data-intro", "");
+    if (!mobile.matches && step && first === 0 && !reduced.matches) viewport.setAttribute("data-intro", "");
     intro.disconnect();
   }, { threshold: .6 });
   intro.observe(viewport);
