@@ -224,8 +224,10 @@ dt, .entry h3, .bio h3, .profile h3, .repo-name, .topic-name {
   letter-spacing: -.012em;
   line-height: 1.5;
 }
-.merge-note { margin-top: 2px; color: var(--body); }
-.dial-controls:not([hidden]) { display: flex; align-items: center; color: var(--link); }
+#open-source .section-title { display: grid; grid-template-columns: auto auto; row-gap: 0; }
+.merge-line { display: contents; }
+.merge-note { grid-column: 1; margin-top: 2px; color: var(--body); }
+.dial-controls:not([hidden]) { grid-area: 1 / 2 / 3; display: flex; align-items: center; color: var(--link); }
 .dial-hint {
   margin-right: 4px;
   color: var(--muted);
@@ -233,7 +235,6 @@ dt, .entry h3, .bio h3, .profile h3, .repo-name, .topic-name {
   letter-spacing: -.01em;
   transition: opacity 160ms ease;
 }
-.dial-hint span:last-child { display: none; }
 .dial-controls:has(button:first-of-type[aria-disabled=false]) .dial-hint { opacity: 0; }
 @container (width < 32em) {
   .dial-controls:not([hidden]) {
@@ -334,11 +335,6 @@ dt, .entry h3, .bio h3, .profile h3, .repo-name, .topic-name {
     background-color: #f8faff;
   }
 }
-@media (pointer: coarse) {
-  [data-dial] { overflow-y: hidden; touch-action: pan-y pinch-zoom; }
-  .dial-hint span:first-child { display: none; }
-  .dial-hint span:last-child { display: inline; }
-}
 [data-dial] [data-edge] { pointer-events: none; }
 [data-dial] [data-edge] .patch-content {
   filter: blur(calc(var(--edge-blur) * 1.25px));
@@ -355,6 +351,45 @@ dt, .entry h3, .bio h3, .profile h3, .repo-name, .topic-name {
 }
 @container (width < 21em) {
   .dial-controls .scale { display: none; }
+}
+
+/* One continuous page on phones. Only the caption stays in view. */
+@media screen and (max-width: 760px), screen and (pointer: coarse) {
+  #open-source .section-title { display: contents; }
+  .merge-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    background: white;
+    box-shadow: inset 0 -1px var(--rule);
+    z-index: 2;
+  }
+  .merge-note { margin: 0; font-size: .9375rem; }
+  .dial-controls:not([hidden]) { display: flex; }
+  .dial-controls > :not(.scale) { display: none; }
+  .dial-controls .scale { display: flex; gap: 2px; }
+  .patch-list { grid-auto-rows: auto; }
+  .change:first-child { border-top: 0; }
+  .patch-content { padding-block: 17px; row-gap: 6px; }
+  @media (min-height: 521px) {
+    .merge-line { position: sticky; top: var(--mast); }
+    .merge-line::after {
+      content: "";
+      position: absolute;
+      inset: 100% 0 auto;
+      height: 12px;
+      background: linear-gradient(white, transparent);
+      pointer-events: none;
+    }
+    .patches, .change, .repo-name { scroll-margin-top: 44px; }
+    #open-source:has(:focus-visible) .merge-line { position: static; }
+    #open-source:has(:focus-visible) .merge-line::after { content: none; }
+  }
+  @container (width < 17em) {
+    .dial-controls:not([hidden]) { display: none; }
+    .merge-line { position: relative; }
+  }
 }
 
 summary { padding-block: 15px; }
@@ -475,7 +510,6 @@ a.entry:is(:hover,:focus-visible) h3 { text-decoration: underline; text-underlin
   .chapter, .chapter + .chapter { margin-top: 56px; }
   .section-title { gap: 10px; margin-bottom: 16px; }
   .merge-note { margin-top: 0; font-size: .9375rem; }
-  #open-source .section-title { column-gap: 8px; }
   .action { gap: 8px; }
   .scale { gap: 1px; }
   .topic summary { grid-template-columns: 56px 1fr auto 16px; gap: 3px 14px; min-height: 68px; }

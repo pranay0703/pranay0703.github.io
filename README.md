@@ -27,7 +27,7 @@ prints the estimated compressed homepage size so changes are visible in CI.
 
 The homepage opens with three projects. About shows the current role, published research,
 the hackathon win and the degree before the longer lists. The Open source section
-shows three merged changes at a time. Every entry is in the exported HTML. Link directly to `#open-source`,
+includes every merged change in the exported HTML. Link directly to `#open-source`,
 `#projects`, `#about`, `#contact` or an experiment such as `#rollword`.
 Older paths still serve the full sections. The original `#resume` link
 goes to About.
@@ -45,13 +45,16 @@ Pause restores the still diagrams. The sequence sleeps outside the viewport
 and stays off when the reader requests reduced motion. The diagram captions
 and project links work in every state.
 
-The [contribution list](src/components/sections/patches.tsx) uses
-[native scrolling](src/components/sections/dial.ts), previous and next buttons,
-and arrow keys. A wheel gesture over the rows moves the list. A page scroll
-continues across it. On phones, swipe sideways to browse changes and vertically
-to move the page. Three taller marks track the visible rows. A permanent link
-such as `#pr-v-36276` brings the relevant change into view. Without scripts
-or when there is too little height, all links appear in a regular list.
+On narrow screens and devices with a coarse primary pointer, the
+[contribution list](src/components/sections/patches.tsx) scrolls with the page in both
+directions. The small marks beside the caption track rows that are at least half
+visible. The Projects link in the main navigation skips the whole section.
+
+On wider screens with a mouse or trackpad, the [three-row list](src/components/sections/dial.ts)
+supports wheel gestures, previous and next buttons, and arrow keys. A passing page
+scroll continues across it. Without scripts or when the window is too short,
+the links appear in a regular list. A permanent link such as `#pr-v-36276`
+brings the relevant change into view in either layout.
 
 The [Harris mark](src/components/sections/harris-mark.png) is the original
 [256 px asset](https://cdn.prod.website-files.com/68472e01f4437c169718f13f/68a71f4e7551e701d99f051c_Harris-Favicon-256x256.png)

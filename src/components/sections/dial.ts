@@ -1,16 +1,80 @@
-// Keep native wheel momentum and handoff to the surrounding page.
-// The initial bottom preview gives way to a clear feed with a soft top edge.
 export function bindDial() {
   const viewport = document.querySelector<HTMLElement>("#merged");
   const controls = document.querySelector<HTMLElement>(".dial-controls");
   if (!viewport || !controls) return () => {};
+  const continuous = matchMedia("(max-width: 760px), (pointer: coarse)");
+  // A reload may restore an old pixel position after the preceding disclosures
+  // close. Correct a missed deep link once, without tracking the user's scroll.
+  const hash = location.hash;
+  let anchor = 0;
+  function restoreLink(event: PageTransitionEvent) {
+    if (event.persisted || !continuous.matches) return;
+    anchor = requestAnimationFrame(() => {
+      const target = document.getElementById(hash.slice(1));
+      if (location.hash !== hash || !target?.closest(".change, #projects .entry")) return;
+      const rect = target.getBoundingClientRect();
+      if (rect.top < document.querySelector(".mast")!.clientHeight || rect.top >= innerHeight) {
+        target.scrollIntoView({ behavior: "instant" });
+      }
+    });
+  }
+  if (hash && (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming)?.type === "reload") {
+    window.addEventListener("pageshow", restoreLink, { once: true });
+  }
+  const start = () => continuous.matches
+    ? trackVisibleChanges(viewport, controls)
+    : bindWheelList(viewport, controls);
+  let stop = start();
+  function switchMode() {
+    stop();
+    stop = start();
+  }
+  continuous.addEventListener("change", switchMode);
+  return () => {
+    window.removeEventListener("pageshow", restoreLink);
+    cancelAnimationFrame(anchor);
+    continuous.removeEventListener("change", switchMode);
+    stop();
+  };
+}
+
+// On touchscreens the document owns the entire gesture. Only the small
+// scale changes as the browser brings rows in and out of the reading area.
+function trackVisibleChanges(viewport: HTMLElement, controls: HTMLElement) {
+  const rows = [...viewport.querySelectorAll(".change")];
+  const marks = controls.querySelectorAll("i");
+  const label = controls.closest<HTMLElement>(".merge-line")!;
+  const mast = document.querySelector<HTMLElement>(".mast")!;
+  let observer: IntersectionObserver;
+  function measure() {
+    observer?.disconnect();
+    const inset = mast.offsetHeight + (getComputedStyle(label).position === "sticky" ? label.offsetHeight : 0);
+    observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        marks[rows.indexOf(entry.target)].toggleAttribute("data-selected", entry.intersectionRatio >= .5);
+      }
+    }, { threshold: .5, rootMargin: `-${inset}px 0px 0px` });
+    rows.forEach(row => observer.observe(row));
+  }
+  controls.hidden = false;
+  const resize = new ResizeObserver(measure);
+  resize.observe(mast);
+  resize.observe(label);
+  return () => {
+    resize.disconnect();
+    observer?.disconnect();
+    controls.hidden = true;
+  };
+}
+
+// Keep the compact three-row view for mouse and trackpad users.
+function bindWheelList(viewport: HTMLElement, controls: HTMLElement) {
   const list = viewport.querySelector<HTMLElement>(".patch-list")!;
   const rows = [...list.querySelectorAll("a")];
   const marks = [...controls.querySelectorAll("i")];
   const [back, next] = controls.querySelectorAll("button");
   const status = controls.querySelector<HTMLElement>('[role="status"]')!;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const touch = matchMedia("(pointer: coarse)");
   const visible = 3;
   const last = rows.length - visible;
   if (last <= 0) return () => {};
@@ -116,7 +180,7 @@ export function bindDial() {
   // No wheel handlers cancel events, including at the first and last rows.
   const releasePage = () => viewport.removeAttribute("data-passing");
   const pageScroll = () => {
-    if (!step || touch.matches) return;
+    if (!step) return;
     if (!pageTimer) viewport.setAttribute("data-passing", "");
     clearTimeout(pageTimer);
     pageTimer = window.setTimeout(() => {
@@ -156,25 +220,6 @@ export function bindDial() {
     queueSettle();
   };
 
-  // On phones the rows occupy most of the screen. Keep vertical pans for
-  // the page, and accept an intentional sideways swipe anywhere on the list.
-  let swipe: PointerEvent | undefined;
-  let swiped = false;
-  const startSwipe = (event: PointerEvent) => {
-    swiped = false;
-    swipe = step && touch.matches && event.isPrimary ? event : undefined;
-  };
-  const cancelSwipe = () => { swipe = undefined; };
-  const finishSwipe = (event: PointerEvent) => {
-    if (!swipe || swipe.pointerId !== event.pointerId) return;
-    const dx = swipe.clientX - event.clientX;
-    const dy = swipe.clientY - event.clientY;
-    cancelSwipe();
-    if (Math.abs(dx) < 32 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
-    swiped = true;
-    const distance = Math.min(visible, Math.ceil(Math.abs(dx) / 110));
-    move((destination ?? first) + Math.sign(dx) * distance);
-  };
   const prevRow = () => move(Math.ceil(destination ?? position) - 1);
   const nextRow = () => move(Math.floor(destination ?? position) + 1);
   const keydown = (event: KeyboardEvent) => {
@@ -219,6 +264,7 @@ export function bindDial() {
     viewport.style.removeProperty("--peek");
     viewport.style.removeProperty("--edge-opacity");
     controls.hidden = true;
+    viewport.scrollTop = 0;
     viewport.removeAttribute("tabindex");
     viewport.removeAttribute("aria-describedby");
     viewport.style.removeProperty("--step");
@@ -292,13 +338,6 @@ export function bindDial() {
   viewport.addEventListener("pointerdown", startDrag, { signal });
   viewport.addEventListener("pointermove", dragTo, { signal, passive: true });
   viewport.addEventListener("lostpointercapture", endDrag, { signal });
-  viewport.addEventListener("pointerdown", startSwipe, { signal });
-  viewport.addEventListener("pointerup", finishSwipe, { signal });
-  viewport.addEventListener("pointercancel", cancelSwipe, { signal });
-  viewport.addEventListener("click", event => {
-    if (swiped && event.detail) event.preventDefault();
-    swiped = false;
-  }, { signal });
   list.addEventListener("animationend", stopIntro, { signal });
   reduced.addEventListener("change", stopIntro, { signal });
   window.addEventListener("resize", measure, { signal });

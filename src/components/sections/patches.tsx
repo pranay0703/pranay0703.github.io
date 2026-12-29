@@ -12,23 +12,21 @@ export function OpenSource({ standalone = false }: { standalone?: boolean }) {
   return (
     <section className="chapter" id="open-source">
       <div className="section-title">
-        <div>
-          <Title>Open source</Title>
+        <Title>Open source</Title>
+        <div className="merge-line">
           <p className="merge-note" id="merge-label">Merged pull requests</p>
-        </div>
-        <div className="dial-controls" hidden>
-          <span className="dial-hint" aria-hidden="true">
-            <span>Scroll over rows</span><span>Swipe left</span>
-          </span>
-          <button type="button" aria-controls="merged" aria-label="Previous pull request">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 13 6-6 6 6" /></svg>
-          </button>
-          <Scale count={entries.length} selected={3} />
-          <button type="button" aria-controls="merged" aria-label="Next pull request">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 7 6 6 6-6" /></svg>
-          </button>
-          <span className="sr-only" id="dial-help">Use the buttons or up and down arrow keys to browse more pull requests.</span>
-          <span className="sr-only" role="status" />
+          <div className="dial-controls" hidden>
+            <span className="dial-hint" aria-hidden="true">Scroll over rows</span>
+            <button type="button" aria-controls="merged" aria-label="Previous pull request">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 13 6-6 6 6" /></svg>
+            </button>
+            <Scale count={entries.length} selected={3} />
+            <button type="button" aria-controls="merged" aria-label="Next pull request">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 7 6 6 6-6" /></svg>
+            </button>
+            <span className="sr-only" id="dial-help">Use the buttons or up and down arrow keys to browse more pull requests.</span>
+            <span className="sr-only" role="status" />
+          </div>
         </div>
       </div>
       <div className="patches" id="merged" role="region" aria-labelledby="merge-label">
