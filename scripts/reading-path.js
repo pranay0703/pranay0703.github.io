@@ -25,6 +25,19 @@ async page => {
         "Availability must sit underneath the name");
       check(await status.evaluate(el => el.getAnimations({ subtree: true }).length === 0),
         "The wordmark should be still with reduced motion");
+      const home = page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Home" });
+      const labelShown = async visible => home.evaluate((link, show) => {
+        const opacity = selector => Number(getComputedStyle(link.querySelector(selector)).opacity);
+        return opacity("span") === Number(show) && opacity("svg") === Number(!show);
+      }, visible);
+      const homeWidth = (await home.boundingBox()).width;
+      check(await labelShown(true), "Expected Home at the top");
+      await page.evaluate(() => window.scrollBy({ top: 240, behavior: "instant" }));
+      await page.waitForSelector(".mast[data-docked]", { timeout: 2000 });
+      check(await labelShown(false) && (await home.boundingBox()).width === homeWidth, "Home icon moved navigation");
+      await home.click();
+      await page.waitForFunction(() => !scrollY && !document.querySelector(".mast[data-docked]"), null, { timeout: 2000 });
+      check(await labelShown(true), "Home label did not return");
       const playback = page.locator(".playback");
       check(!await playback.isVisible(), "Motion control visible with reduced motion");
       await page.emulateMedia({ reducedMotion: "no-preference" });

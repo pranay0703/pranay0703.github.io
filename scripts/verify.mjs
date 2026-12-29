@@ -49,7 +49,8 @@ const identity = home.match(/<header class="identity">([\s\S]*?)<\/header>/)?.[1
 assert.ok(identity, "Missing name in the homepage header");
 const heading = identity.match(/<h1>([^<]+)<\/h1>/)?.[1];
 assert.ok(heading, "Expected a name heading");
-assert.equal(identity.replace(/<svg[\s\S]*?<\/svg>/, "").replace(/<[^>]+>/g, "").trim(), heading + "#OpenToWork", "Keep the badge directly after the name");
+assert.doesNotMatch(identity, /<svg/, "Keep the icon in navigation only");
+assert.equal(identity.replace(/<[^>]+>/g, "").trim(), heading + "#OpenToWork", "Keep the badge directly after the name");
 for (const file of readdirSync("out", { recursive: true })) {
   if (!/\.(css|html)$/.test(file)) continue;
   const text = readFileSync(`out/${file}`, "utf8");

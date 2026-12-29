@@ -16,14 +16,12 @@ export function trackSections(header: HTMLElement, root: boolean) {
   const nav = header.querySelector("nav")!;
   const tabs = [...nav.querySelectorAll("a")];
   const sections = links.map(([id]) => document.getElementById(id));
-  const portrait = document.querySelector<SVGElement>(".identity .avatar");
+  const heading = document.querySelector<HTMLElement>(".identity h1");
   const icon = nav.querySelector("svg")!;
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  let travel = 0;
-  let ratio = 1;
+  let iconThreshold = Infinity;
   let last = -1;
   let frame = 0;
-  let dock = -1;
+  let docked = false;
   let tabSizes: { x: number; width: number }[] = [];
   let iconWidth = 0;
   let headerHeight = 0;
@@ -46,21 +44,15 @@ export function trackSections(header: HTMLElement, root: boolean) {
       }
     }
 
-    // Hand off the portrait when both centers coincide. No layout changes on scroll.
-    const previousDock = dock;
-    if (portrait && travel > 0) {
-      const t = reduced.matches ? 0 : Math.min(1, y / travel);
-      if (dock !== t) {
-        dock = t;
-        const eased = t * t * (3 - 2 * t);
-        portrait.style.transform = reduced.matches ? "" : `scale(${1 - (1 - ratio) * eased})`;
-        portrait.style.visibility = t === 1 ? "hidden" : "";
-        header.style.setProperty("--label", String(Math.min(1, Math.max(0, (.82 - t) / .26))));
-        header.toggleAttribute("data-docked", t === 1);
-      }
+    // Swap only after the name has passed behind the sticky header.
+    const showIcon = y >= iconThreshold;
+    const changed = showIcon !== docked;
+    if (changed) {
+      docked = showIcon;
+      header.toggleAttribute("data-docked", docked);
     }
     header.toggleAttribute("data-scrolled", y > 2);
-    if (index < 0 || (index === last && (index !== 0 || previousDock === dock))) return;
+    if (index < 0 || (index === last && !(index === 0 && changed))) return;
     if (index !== last) {
       const tab = tabs[index];
       tabs[last]?.removeAttribute("aria-current");
@@ -68,7 +60,7 @@ export function trackSections(header: HTMLElement, root: boolean) {
       last = index;
     }
     const { x, width } = tabSizes[index];
-    const rail = index === 0 ? width + (iconWidth - width) * dock : width;
+    const rail = index === 0 && docked ? iconWidth : width;
     nav.style.setProperty("--rail", `translateX(${x}px) scaleX(${rail})`);
   }
 
@@ -82,29 +74,21 @@ export function trackSections(header: HTMLElement, root: boolean) {
     tops = sections.map(section => section ? section.getBoundingClientRect().top + window.scrollY : Infinity);
     tabSizes = tabs.map(tab => ({ x: tab.offsetLeft, width: tab.offsetWidth }));
     iconWidth = icon.clientWidth;
-    if (portrait) {
-      const size = portrait.clientWidth;
-      const box = portrait.getBoundingClientRect();
-      travel = box.top + box.height / 2
-        + window.scrollY - headerHeight / 2;
-      ratio = iconWidth / size;
-    }
+    if (heading) iconThreshold = heading.getBoundingClientRect().bottom + window.scrollY - headerHeight;
     document.documentElement.style.setProperty("--mast", headerHeight + "px");
-    portrait?.toggleAttribute("data-moving", !reduced.matches);
     tabs[last]?.removeAttribute("aria-current");
-    last = dock = -1;
+    last = -1;
     schedule();
   }
   const resize = new ResizeObserver(measure);
   resize.observe(header);
   resize.observe(document.body);
   sections.forEach(section => { if (section) resize.observe(section); });
-  if (portrait) resize.observe(portrait);
+  if (heading) resize.observe(heading);
   tabs.forEach(tab => resize.observe(tab));
   measure();
   window.addEventListener("scroll", schedule, { passive: true });
   window.addEventListener("hashchange", schedule);
-  reduced.addEventListener("change", measure);
   return () => {
     stopJumps();
     stopFigures();
@@ -112,10 +96,8 @@ export function trackSections(header: HTMLElement, root: boolean) {
     document.documentElement.style.removeProperty("--mast");
     cancelAnimationFrame(frame);
     header.removeAttribute("data-docked");
-    header.style.removeProperty("--label");
     resize.disconnect();
     window.removeEventListener("scroll", schedule);
     window.removeEventListener("hashchange", schedule);
-    reduced.removeEventListener("change", measure);
   };
 }

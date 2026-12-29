@@ -78,21 +78,14 @@ body { color: var(--ink); background: white; font-family: var(--font-inter), san
 .mast nav a, .quick a { min-width: 44px; white-space: nowrap; }
 .mast nav a { display: flex; align-items: center; min-height: 44px; }
 .mast nav a[aria-current] { color: var(--ink); }
-.mast nav a:first-child span { opacity: var(--label,1); }
-.mast .avatar { visibility: hidden; position: absolute; width: 28px; height: 28px; }
-.mast[data-docked] .avatar { visibility: visible; }
+/* The label keeps the Home link's width and accessible name in both states. */
+.mast nav a:first-child span, .mast .avatar { transition: opacity 140ms ease; }
+.mast .avatar { position: absolute; width: 28px; height: 28px; opacity: 0; pointer-events: none; }
+.mast[data-docked] nav a:first-child span { opacity: 0; }
+.mast[data-docked] .avatar { opacity: 1; }
 .skip { position: fixed; left: 1rem; top: -8rem; z-index: 7; padding: 10px; background: white; }
 .skip:focus { top: 1rem; }
-.identity { display: flex; gap: 22px; align-items: center; padding: 32px 0 40px; }
-.identity .avatar {
-  flex: none;
-  width: 92px;
-  height: 92px;
-  position: relative;
-  transform-origin: left center;
-  pointer-events: none;
-}
-.identity .avatar[data-moving] { z-index: 6; }
+.identity { padding: 32px 0 40px; }
 .identity h1, .section-title :is(h1,h2) {
   font-family: var(--font-newsreader), Georgia, serif;
   font-weight: 500;
@@ -105,7 +98,6 @@ body { color: var(--ink); background: white; font-family: var(--font-inter), san
   font-weight: 465;
   text-wrap: balance;
 }
-.nameplate { min-width: 0; }
 .work-type {
   display: block;
   width: fit-content;
@@ -123,9 +115,6 @@ main > :first-child:not(.identity) { margin-top: 56px; }
 .pick { display: grid; grid-template-rows: subgrid; grid-row: span 3; }
 .picks { row-gap: 0; }
 .picks .pick p { max-width: 34ch; text-wrap: balance; }
-@media (min-width: 761px) and (max-width: 940px) {
-  .identity .avatar { width: 84px; height: 84px; }
-}
 .pick h3 {
   font-size: 1.3125rem;
   font-weight: 600;
@@ -558,8 +547,7 @@ a.entry:is(:hover,:focus-visible) h3 { text-decoration: underline; text-underlin
 @media (max-width: 760px) {
   :root { --mast: 58px; --bar-min: 58px; }
   .sheet { width: calc(100% - 48px); }
-  .identity { padding: 36px 0 40px; gap: 16px; }
-  .identity .avatar { width: 84px; height: 84px; }
+  .identity { padding: 36px 0 40px; }
   .mast { font-size: .9375rem; }
   .mast[data-scrolled]::before { background: white; backdrop-filter: none; }
   .mast nav { gap: 16px; }
@@ -615,8 +603,7 @@ a.entry:is(:hover,:focus-visible) h3 { text-decoration: underline; text-underlin
 }
 @media (max-width: 640px) {
   .sheet { max-width: 492px; }
-  .identity { align-items: start; padding: 40px 0 46px; gap: 5cqi; }
-  .identity .avatar { width: 18cqi; height: 18cqi; margin-top: 2.4cqi; }
+  .identity { padding: 40px 0 46px; }
   .identity h1 { font-size: clamp(2rem, 11.45cqi, 3.5rem); line-height: 1.02; text-wrap: wrap; }
   .work-type { margin-top: .4em; }
   .project .figure { border-radius: 12px; }
@@ -651,7 +638,6 @@ a.entry:is(:hover,:focus-visible) h3 { text-decoration: underline; text-underlin
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-  .identity .avatar[data-moving] { z-index: auto; }
 }
 
 /* The diagram stays at the reader's shoulder until its final row passes. */
@@ -767,7 +753,6 @@ a.entry:is(:hover,:focus-visible) h3 { text-decoration: underline; text-underlin
   .pick { padding-left: 0; }
   .project { display: block; margin: 0; }
   .project .figure { position: static; width: 100%; }
-  .identity { flex-wrap: wrap; }
   .position { grid-template-columns: 1fr; gap: 10px; }
   .position img { display: none; }
   .topic summary, .topic[open] > summary:has(.mobile-sketch) { grid-template-columns: 1fr 14px; }

@@ -1,4 +1,4 @@
-// The same six-unit pixel grid as the GitHub profile, at both sizes.
+// The Home link uses the same six-unit pixel grid as the GitHub profile.
 export function Avatar() {
   return (
     <svg viewBox="0 0 12 12" className="avatar" aria-hidden="true">
