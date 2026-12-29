@@ -306,6 +306,7 @@ dt, .entry h3, .bio h3, .profile h3, .repo-name, .topic-name {
 .change:is(:hover,:focus-visible) .number { text-decoration-color: currentColor; }
 .change:is(:hover,:focus-visible) .repo-name { color: var(--link); }
 /* Keep scrolling and fading from invalidating the styles of every row. */
+@property --shift { syntax: "<length>"; initial-value: 0px; inherits: false; }
 @property --progress { syntax: "<number>"; initial-value: 0; inherits: false; }
 @property --edge-opacity { syntax: "<number>"; initial-value: 0; inherits: false; }
 [data-dial] {
@@ -353,42 +354,27 @@ dt, .entry h3, .bio h3, .profile h3, .repo-name, .topic-name {
   .dial-controls .scale { display: none; }
 }
 
-/* One continuous page on phones. Only the caption stays in view. */
-@media screen and (max-width: 760px), screen and (pointer: coarse) {
-  #open-source .section-title { display: contents; }
-  .merge-line {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 44px;
-    background: white;
-    box-shadow: inset 0 -1px var(--rule);
-    z-index: 2;
+/* Only the compact window sticks. The page supplies the exact distance
+   between the first and last views, then carries the window away. */
+@media screen {
+  [data-reader] { scroll-margin-top: calc(var(--dock) - var(--mast) - 24px); }
+  [data-reader]::after { content: ""; display: block; height: var(--travel); }
+  [data-reader] .contribution-window { position: sticky; top: var(--dock); }
+  [data-reader] [data-dial] { overflow: clip; }
+  [data-reader] .patch-list { translate: 0 var(--shift, 0px); }
+  /* The standalone page has no Projects section to scroll into. */
+  [data-reader]:only-child { padding-bottom: max(0px, 100lvh - var(--dock) - var(--window) - 100px); }
+}
+@media (max-width: 760px), (pointer: coarse) {
+  .dial-hint { display: none; }
+  .patch-content { padding-block: 16px; row-gap: 6px; }
+  @media (max-height: 700px) {
+    .patch-content { padding-block: 12px; row-gap: 4px; }
   }
-  .merge-note { margin: 0; font-size: .9375rem; }
-  .dial-controls:not([hidden]) { display: flex; }
-  .dial-controls > :not(.scale) { display: none; }
-  .dial-controls .scale { display: flex; gap: 2px; }
-  .patch-list { grid-auto-rows: auto; }
-  .change:first-child { border-top: 0; }
-  .patch-content { padding-block: 17px; row-gap: 6px; }
-  @media (min-height: 521px) {
-    .merge-line { position: sticky; top: var(--mast); }
-    .merge-line::after {
-      content: "";
-      position: absolute;
-      inset: 100% 0 auto;
-      height: 12px;
-      background: linear-gradient(white, transparent);
-      pointer-events: none;
-    }
-    .patches, .change, .repo-name { scroll-margin-top: 44px; }
-    #open-source:has(:focus-visible) .merge-line { position: static; }
-    #open-source:has(:focus-visible) .merge-line::after { content: none; }
-  }
-  @container (width < 17em) {
-    .dial-controls:not([hidden]) { display: none; }
-    .merge-line { position: relative; }
+  @container (width < 19em) {
+    #open-source .section-title { grid-template-columns: 1fr auto; }
+    .dial-controls:not([hidden]) { grid-area: 1 / 2; }
+    .merge-note { grid-column: 1 / -1; }
   }
 }
 

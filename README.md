@@ -45,16 +45,17 @@ Pause restores the still diagrams. The sequence sleeps outside the viewport
 and stays off when the reader requests reduced motion. The diagram captions
 and project links work in every state.
 
-On narrow screens and devices with a coarse primary pointer, the
-[contribution list](src/components/sections/patches.tsx) scrolls with the page in both
-directions. The small marks beside the caption track rows that are at least half
-visible. The Projects link in the main navigation skips the whole section.
+The [Open source section](src/components/sections/patches.tsx) shows three merged
+pull requests and a soft preview of the next one. After the first movement the
+fade shifts to the top. On phones the page scrolls through the [three-row window](src/components/sections/dial.ts)
+in either direction. It stays in place only for the distance between the first
+and last views. The Projects link in the main navigation skips the section.
 
-On wider screens with a mouse or trackpad, the [three-row list](src/components/sections/dial.ts)
-supports wheel gestures, previous and next buttons, and arrow keys. A passing page
-scroll continues across it. Without scripts or when the window is too short,
-the links appear in a regular list. A permanent link such as `#pr-v-36276`
-brings the relevant change into view in either layout.
+If the window cannot fit on a touch screen, its rows scroll vertically inside
+the section. On desktop a wheel gesture over the rows moves the list, and a
+page scroll already in progress passes over it. The arrow buttons and keyboard
+work in both layouts. A link such as `#pr-v-36276` reveals a specific change.
+Printing and browsing without scripts expose every link.
 
 The [Harris mark](src/components/sections/harris-mark.png) is the original
 [256 px asset](https://cdn.prod.website-files.com/68472e01f4437c169718f13f/68a71f4e7551e701d99f051c_Harris-Favicon-256x256.png)

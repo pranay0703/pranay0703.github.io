@@ -2,16 +2,16 @@ export function bindDial() {
   const viewport = document.querySelector<HTMLElement>("#merged");
   const controls = document.querySelector<HTMLElement>(".dial-controls");
   if (!viewport || !controls) return () => {};
-  const continuous = matchMedia("(max-width: 760px), (pointer: coarse)");
+  const mobile = matchMedia("(max-width: 760px), (pointer: coarse)");
   // A reload may restore an old pixel position after the preceding disclosures
   // close. Correct a missed deep link once, without tracking the user's scroll.
   const hash = location.hash;
   let anchor = 0;
   function restoreLink(event: PageTransitionEvent) {
-    if (event.persisted || !continuous.matches) return;
+    if (event.persisted || !mobile.matches) return;
     anchor = requestAnimationFrame(() => {
       const target = document.getElementById(hash.slice(1));
-      if (location.hash !== hash || !target?.closest(".change, #projects .entry")) return;
+      if (location.hash !== hash || !target?.closest("#projects .entry")) return;
       const rect = target.getBoundingClientRect();
       if (rect.top < document.querySelector(".mast")!.clientHeight || rect.top >= innerHeight) {
         target.scrollIntoView({ behavior: "instant" });
@@ -21,54 +21,18 @@ export function bindDial() {
   if (hash && (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming)?.type === "reload") {
     window.addEventListener("pageshow", restoreLink, { once: true });
   }
-  const start = () => continuous.matches
-    ? trackVisibleChanges(viewport, controls)
-    : bindWheelList(viewport, controls);
-  let stop = start();
-  function switchMode() {
-    stop();
-    stop = start();
-  }
-  continuous.addEventListener("change", switchMode);
+  const stop = bindList(viewport, controls, mobile);
   return () => {
     window.removeEventListener("pageshow", restoreLink);
     cancelAnimationFrame(anchor);
-    continuous.removeEventListener("change", switchMode);
     stop();
   };
 }
 
-// On touchscreens the document owns the entire gesture. Only the small
-// scale changes as the browser brings rows in and out of the reading area.
-function trackVisibleChanges(viewport: HTMLElement, controls: HTMLElement) {
-  const rows = [...viewport.querySelectorAll(".change")];
-  const marks = controls.querySelectorAll("i");
-  const label = controls.closest<HTMLElement>(".merge-line")!;
+function bindList(viewport: HTMLElement, controls: HTMLElement, mobile: MediaQueryList) {
+  const section = viewport.closest("section")!;
+  const panel = section.querySelector<HTMLElement>(".contribution-window")!;
   const mast = document.querySelector<HTMLElement>(".mast")!;
-  let observer: IntersectionObserver;
-  function measure() {
-    observer?.disconnect();
-    const inset = mast.offsetHeight + (getComputedStyle(label).position === "sticky" ? label.offsetHeight : 0);
-    observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        marks[rows.indexOf(entry.target)].toggleAttribute("data-selected", entry.intersectionRatio >= .5);
-      }
-    }, { threshold: .5, rootMargin: `-${inset}px 0px 0px` });
-    rows.forEach(row => observer.observe(row));
-  }
-  controls.hidden = false;
-  const resize = new ResizeObserver(measure);
-  resize.observe(mast);
-  resize.observe(label);
-  return () => {
-    resize.disconnect();
-    observer?.disconnect();
-    controls.hidden = true;
-  };
-}
-
-// Keep the compact three-row view for mouse and trackpad users.
-function bindWheelList(viewport: HTMLElement, controls: HTMLElement) {
   const list = viewport.querySelector<HTMLElement>(".patch-list")!;
   const rows = [...list.querySelectorAll("a")];
   const marks = [...controls.querySelectorAll("i")];
@@ -79,6 +43,7 @@ function bindWheelList(viewport: HTMLElement, controls: HTMLElement) {
   const last = rows.length - visible;
   if (last <= 0) return () => {};
 
+  let dock = 0;
   let step = 0;
   let first = -1;
   let destination: number | undefined;
@@ -95,9 +60,19 @@ function bindWheelList(viewport: HTMLElement, controls: HTMLElement) {
   const offsetFor = (index: number) => Math.max(0, index * step - peek);
   const clamp = (n: number) => Math.max(0, Math.min(last, n));
 
+  // A sticky window moves relative to its section by exactly the distance
+  // travelled. No touch handlers, snap points or momentum hand-off.
+  let previousOffset = -1;
   const render = () => {
     if (!step) return;
-    const offset = viewport.scrollTop;
+    let offset = viewport.scrollTop;
+    if (dock) {
+      const delta = dock - section.getBoundingClientRect().top;
+      offset = delta < 1 ? 0 : delta >= offsetFor(last) - 1 ? offsetFor(last) : delta;
+      if (offset === previousOffset) return;
+      previousOffset = offset;
+      list.style.setProperty("--shift", -offset + "px");
+    }
     const start = offset <= 0;
     const end = offset >= offsetFor(last) - 1;
     const raw = offset < offsetFor(1) ? offset / offsetFor(1) : (offset + peek) / step;
@@ -173,7 +148,11 @@ function bindWheelList(viewport: HTMLElement, controls: HTMLElement) {
   const move = (index: number, instant = false) => {
     if (!step) return;
     destination = clamp(index);
-    viewport.scrollTo({ top: offsetFor(destination), behavior: instant || reduced.matches ? "instant" : "smooth" });
+    const behavior = instant || reduced.matches ? "instant" : "smooth";
+    const top = offsetFor(destination);
+    if (dock) {
+      window.scrollTo({ top: scrollY + section.getBoundingClientRect().top - dock + top, behavior });
+    } else viewport.scrollTo({ top, behavior });
     onScroll();
   };
   // A page gesture already under way stays on the page as it crosses the rows.
@@ -181,6 +160,16 @@ function bindWheelList(viewport: HTMLElement, controls: HTMLElement) {
   const releasePage = () => viewport.removeAttribute("data-passing");
   const pageScroll = () => {
     if (!step) return;
+    if (dock) {
+      const before = previousOffset;
+      render();
+      if (before !== previousOffset) {
+        stopIntro();
+        queueSettle();
+      }
+      return;
+    }
+    if (mobile.matches) return;
     if (!pageTimer) viewport.setAttribute("data-passing", "");
     clearTimeout(pageTimer);
     pageTimer = window.setTimeout(() => {
@@ -196,7 +185,7 @@ function bindWheelList(viewport: HTMLElement, controls: HTMLElement) {
 
   // The entire gutter is a drag target, even though the marker is very thin.
   const startDrag = (event: PointerEvent) => {
-    if (!step || event.pointerType !== "mouse" || event.button || event.target !== viewport) return;
+    if (dock || !step || event.pointerType !== "mouse" || event.button || event.target !== viewport) return;
     const rect = viewport.getBoundingClientRect();
     if (event.clientX < rect.right - 13) return;
     const track = rect.height;
@@ -220,8 +209,12 @@ function bindWheelList(viewport: HTMLElement, controls: HTMLElement) {
     queueSettle();
   };
 
-  const prevRow = () => move(Math.ceil(destination ?? position) - 1);
-  const nextRow = () => move(Math.floor(destination ?? position) + 1);
+  const prevRow = () => {
+    if (!startState) move(Math.ceil(destination ?? position) - 1);
+  };
+  const nextRow = () => {
+    if (!endState) move(Math.floor(destination ?? position) + 1);
+  };
   const keydown = (event: KeyboardEvent) => {
     if (!step || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     const active = rows.indexOf(document.activeElement as HTMLAnchorElement);
@@ -248,10 +241,19 @@ function bindWheelList(viewport: HTMLElement, controls: HTMLElement) {
     if (!target && location.hash !== "#merged") return;
     measure();
     if (!step) return;
-    if (target) move(rows.indexOf(target as HTMLAnchorElement) - 1, true);
-    viewport.closest("section")!.scrollIntoView({ behavior: "instant" });
+    move(target ? rows.indexOf(target as HTMLAnchorElement) - 1 : 0, true);
+    if (!dock) section.scrollIntoView({ behavior: "instant" });
+  };
+  const undock = () => {
+    dock = 0;
+    section.removeAttribute("data-reader");
+    section.style.removeProperty("--dock");
+    section.style.removeProperty("--travel");
+    section.style.removeProperty("--window");
+    list.style.removeProperty("--shift");
   };
   const reset = () => {
+    undock();
     stopIntro();
     clearTimeout(timer);
     destination = undefined;
@@ -279,25 +281,48 @@ function bindWheelList(viewport: HTMLElement, controls: HTMLElement) {
   const measure = () => {
     const height = list.getBoundingClientRect().height / rows.length;
     // Leave a route past the list on short screens and with enlarged text.
-    if (height * visible + 180 > innerHeight) {
+    if (!mobile.matches && height * visible + 180 > innerHeight) {
       if (step) reset();
       return;
     }
-    if (height === step) return;
-    destination = undefined;
-    step = height;
-    peek = Math.min(54, step * .7);
-    portion = (visible + peek / step) / rows.length;
-    controls.hidden = false;
-    viewport.tabIndex = 0;
-    viewport.setAttribute("aria-describedby", "dial-help");
-    viewport.style.setProperty("--step", step + "px");
-    viewport.style.setProperty("--peek", peek + "px");
-    viewport.style.setProperty("--portion", String(portion));
-    viewport.setAttribute("data-dial", "");
+    if (!height) return;
+    const changed = height !== step;
+    if (changed) {
+      destination = undefined;
+      step = height;
+      peek = Math.min(54, step * .7);
+      portion = (visible + peek / step) / rows.length;
+      controls.hidden = false;
+      viewport.tabIndex = 0;
+      viewport.setAttribute("aria-describedby", "dial-help");
+      viewport.style.setProperty("--step", step + "px");
+      viewport.style.setProperty("--peek", peek + "px");
+      viewport.style.setProperty("--portion", String(portion));
+      viewport.setAttribute("data-dial", "");
+    }
+    // If the whole window cannot fit (landscape or large type), keep the
+    // native vertical list and let the surrounding page scroll normally.
+    const windowHeight = panel.offsetHeight;
+    const room = innerHeight - mast.offsetHeight - windowHeight;
+    const top = mobile.matches && room >= 32 ? mast.offsetHeight + Math.min(48, Math.floor(room / 2)) : 0;
+    if (top) section.style.setProperty("--window", windowHeight + "px");
+    if (!changed && top === dock) {
+      if (dock) render();
+      return;
+    }
     const saved = Math.max(0, first);
+    previousOffset = -1;
+    if (top) {
+      dock = top;
+      viewport.scrollTop = 0;
+      section.style.setProperty("--dock", dock + "px");
+      section.style.setProperty("--travel", offsetFor(last) + "px");
+      section.setAttribute("data-reader", "");
+    } else {
+      undock();
+      viewport.scrollTop = offsetFor(saved);
+    }
     first = -1;
-    viewport.scrollTop = offsetFor(saved);
     render();
   };
   // A font swap can resize the rows and the surrounding document together.
@@ -308,6 +333,8 @@ function bindWheelList(viewport: HTMLElement, controls: HTMLElement) {
     resizeFrame = requestAnimationFrame(measure);
   });
   observer.observe(list);
+  observer.observe(panel);
+  observer.observe(mast);
   measure();
   // A fragment below the list may have scrolled against the full HTML list
   // before enhancement shortened it. Correct that first layout only.
@@ -330,7 +357,7 @@ function bindWheelList(viewport: HTMLElement, controls: HTMLElement) {
   intro.observe(viewport);
   const events = new AbortController();
   const { signal } = events;
-  const section = viewport.closest("section")!;
+  mobile.addEventListener("change", measure, { signal });
   section.addEventListener("pointerdown", stopIntro, { signal, passive: true });
   section.addEventListener("focusin", stopIntro, { signal });
   window.addEventListener("scroll", pageScroll, { signal, passive: true });

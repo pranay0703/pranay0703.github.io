@@ -60,33 +60,21 @@ async page => {
       await page.emulateMedia({ reducedMotion: "reduce" });
       check(await moving() === 0, "Motion preference change was ignored");
 
-      if (await page.evaluate(() => matchMedia("(max-width: 760px), (pointer: coarse)").matches)) {
-        const list = page.locator("#merged");
-        const rows = list.locator(".change");
-        const count = await rows.count();
-        check(count > 3 && await list.evaluate(el =>
-          !el.hasAttribute("data-dial") && el.clientHeight === el.scrollHeight &&
-          [...el.querySelectorAll("a")].every(row => row.tabIndex === 0 && !row.hasAttribute("data-edge"))
-        ), "Every phone entry should be in the page at " + width);
-        check(!await page.locator(".dial-controls button").first().isVisible(), "Unexpected phone controls");
-        const marks = page.locator(".dial-controls i");
-        check(await marks.count() === count, "One position mark per change");
-        let previous = 0;
-        for (const index of [0, Math.floor(count / 2), count - 1, Math.floor(count / 2), 0]) {
-          const before = await page.evaluate(() => scrollY);
-          await rows.nth(index).evaluate(row => row.scrollIntoView({ block: "center", behavior: "instant" }));
-          await page.waitForFunction(mark => mark.hasAttribute("data-selected"),
-            await marks.nth(index).elementHandle(), { timeout: 2000 });
-          if (index !== previous) {
-            const after = await page.evaluate(() => scrollY);
-            check((after - before) * (index - previous) > 0, "Wrong page direction at " + index);
-          }
-          check(await list.evaluate(el => !el.scrollTop && !el.scrollLeft), "Independent phone scroll");
-          previous = index;
+      {
+        const section = page.locator("#open-source");
+        await section.evaluate(el => el.scrollIntoView({ behavior: "instant" }));
+        if (width <= 430) {
+          await page.waitForSelector("#open-source[data-reader] #merged[data-start]", { timeout: 2000 });
+          const shift = async distance => page.evaluate(async delta => {
+            const list = document.querySelector("#merged");
+            const top = () => list.querySelector(".change").getBoundingClientRect().top;
+            const before = top();
+            window.scrollBy({ top: delta, behavior: "instant" });
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            return Math.abs(before - top() - delta) <= 1 && !list.scrollTop && !list.scrollLeft;
+          }, distance);
+          check(await shift(315) && await shift(-315), "Page and contributions drifted apart at " + width);
         }
-        check(await list.evaluate(el => Math.abs(el.lastElementChild.lastElementChild.getBoundingClientRect().bottom -
-          el.nextElementSibling.getBoundingClientRect().top) <= 1), "Gap below final contribution");
-      } else {
         const dial = page.locator("#merged[data-dial]");
         const patches = dial.locator(".change");
         const prev = page.getByRole("button", { name: "Previous pull request" });
@@ -209,9 +197,7 @@ async page => {
           const rect = target.getBoundingClientRect();
           const row = target.closest(".change");
           if (row && (row.tabIndex < 0 || row.dataset.edge)) return false;
-          const caption = document.querySelector(".merge-line");
-          const edge = row && getComputedStyle(caption).position === "sticky"
-            ? caption : document.querySelector(".mast");
+          const edge = document.querySelector(".mast");
           return rect.height && rect.top >= edge.getBoundingClientRect().bottom - 1 && rect.top < innerHeight;
         }, id, { timeout: 3000 });
         await atAnchor();
