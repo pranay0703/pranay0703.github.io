@@ -32,6 +32,13 @@ includes every merged change in the exported HTML. Link directly to `#open-sourc
 Older paths still serve the full sections. The original `#resume` link
 goes to About.
 
+On desktop [wheel pacing](src/components/sections/pace.ts) eases vertical pixel
+deltas while preserving fine adjustments. Changing direction discards the
+remaining glide. Touch, keyboard, zoom, the pull request reader and reduced
+motion use browser scrolling. On phones, project rows use a little more space
+based on the small viewport height so the reading interval stays stable while
+the browser controls retract.
+
 The four illustrated topics through Measurement start open. Models & charts
 and Data & simulation start closed. Each heading toggles independently with
 a click, a tap, Enter or Space, including without scripts. Six marks beside

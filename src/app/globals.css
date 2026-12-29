@@ -529,7 +529,7 @@ summary:is(:hover,:focus-visible) .mark .ink { fill-opacity: .46; }
 }
 .plate { position: sticky; top: calc(var(--mast) + 24px); }
 .figure.mobile-sketch { display: none; }
-.entry { display: block; min-height: 44px; padding-block: 18px; }
+.entry { --row-pad: 24px; display: block; min-height: 44px; padding-block: var(--row-pad); }
 .entry:first-child { padding-top: 0; }
 .entry:last-child { padding-bottom: 0; }
 .entry + .entry { border-top: 1px solid var(--rule); }
@@ -539,7 +539,10 @@ summary:is(:hover,:focus-visible) .mark .ink { fill-opacity: .46; }
 .collection h3 { padding-left: calc(var(--mark-width) + var(--topic-gap)); }
 .collection p { margin: 0; }
 .collection small { grid-column: 2; }
-a.entry:is(:hover,:focus-visible) h3 { text-decoration: underline; text-underline-offset: .22em; }
+a.entry:focus-visible h3 { text-decoration: underline; text-underline-offset: .22em; }
+@media (hover: hover) {
+  a.entry:hover h3 { text-decoration: underline; text-underline-offset: .22em; }
+}
 .sources, .reach { border-top: 1px solid var(--rule); font-size: 1rem; padding-top: 14px; }
 .proof, .sources a, .reach a, .profile a, .foot a {
   text-decoration: underline;
@@ -605,14 +608,17 @@ a.entry:is(:hover,:focus-visible) h3 { text-decoration: underline; text-underlin
   .mast[data-scrolled]::before { background: white; backdrop-filter: none; }
   .mast nav { gap: 16px; }
   .section-title :is(h1,h2) { font-size: 1.875rem; }
-  .chapter, .chapter + .chapter { margin-top: 56px; }
+  .chapter, .chapter + .chapter { margin-top: 64px; }
   .section-title { gap: 10px; margin-bottom: 16px; }
   .merge-note { margin-top: 0; font-size: .9375rem; }
   .action { gap: 8px; }
   .scale { gap: 1px; }
   .group, .bio, .collection .entry { grid-template-columns: 1fr; gap: 18px; }
-  .group { padding: 15px 0 24px; }
-  .entry { padding-block: 21px; }
+  .group { padding: 20px 0 34px; }
+  /* Keep phone swipes native. Give each example a longer reading interval
+     without resizing the rows as browser toolbars appear and disappear. */
+  .entry { --row-pad: clamp(26px, 4svh, 36px); }
+  .entry p { font-size: 1.0625rem; }
   .collection h3 { padding-left: 0; }
   .collection .entry { gap: 4px; }
   .collection small { grid-column: auto; }
@@ -635,7 +641,7 @@ a.entry:is(:hover,:focus-visible) h3 { text-decoration: underline; text-underlin
 /* Keep one complete, labelled figure per project at every size.
    A spread becomes facing text and art on tablets, then a single column. */
 @media (max-width: 940px) {
-  .picks { grid-template-columns: 1fr; row-gap: 36px; }
+  .picks { grid-template-columns: 1fr; row-gap: 44px; }
   .pick { grid-row: auto; display: block; }
   .project { display: block; }
   .picks .pick p { max-width: none; text-wrap: pretty; }
@@ -714,7 +720,7 @@ a.entry:is(:hover,:focus-visible) h3 { text-decoration: underline; text-underlin
   content: "";
   position: absolute;
   left: -16px;
-  top: 20px;
+  top: calc(var(--row-pad) + 2px);
   height: 19px;
   width: 2px;
   background: var(--accent);
@@ -775,7 +781,7 @@ a.entry:is(:hover,:focus-visible) h3 { text-decoration: underline; text-underlin
   .topic[open] .figure.mobile-sketch { opacity: 1; }
   .mobile-sketch use { font: 500 26px var(--font-geist-mono), monospace; opacity: 0; transition: opacity 110ms ease; }
   .mobile-sketch use[data-view] { opacity: 1; transition: opacity 170ms 45ms ease; }
-  .experiments .entry::before { left: -10px; top: 24px; }
+  .experiments .entry::before { left: -10px; top: calc(var(--row-pad) + 3px); }
   .experiments, .experiments .entry { scroll-margin-top: 104px; }
 }
 @media (max-height: 520px) {

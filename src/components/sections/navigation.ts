@@ -1,3 +1,4 @@
+import { paceWheel } from "./pace";
 import { bindDial } from "./dial";
 import { bindFigures } from "./motion";
 import { sectionJumps } from "./jumps";
@@ -10,6 +11,7 @@ export const links = [
 ];
 
 export function trackSections(header: HTMLElement, root: boolean) {
+  const stopWheel = paceWheel();
   const stopJumps = sectionJumps();
   const stopFigures = bindFigures();
   const stopDial = bindDial();
@@ -90,6 +92,7 @@ export function trackSections(header: HTMLElement, root: boolean) {
   window.addEventListener("scroll", schedule, { passive: true });
   window.addEventListener("hashchange", schedule);
   return () => {
+    stopWheel();
     stopJumps();
     stopFigures();
     stopDial();

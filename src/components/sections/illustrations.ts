@@ -39,20 +39,21 @@ export function trackIllustrations(root: HTMLElement) {
     }
 
     function preview(event: Event) {
-      // Touch WebKit can synthesize a mouse over a different row after a
-      // scroll. Keep the reading position in charge on touch-only devices.
-      if (event.type === "pointerover" && (!hover.matches || (event as PointerEvent).pointerType !== "mouse")) return;
+      // Scrolling moves new rows under a stationary cursor and fires pointerover.
+      // Only a deliberate mouse move should override the reading position.
+      if (event instanceof PointerEvent && (!hover.matches || event.pointerType !== "mouse" ||
+          (!event.movementX && !event.movementY))) return;
       const entry = (event.target as Element).closest<HTMLElement>(".entry");
       if (entry) show(entries.indexOf(entry));
     }
 
-    group.addEventListener("pointerover", preview);
+    group.addEventListener("pointermove", preview);
     group.addEventListener("pointerleave", read);
     group.addEventListener("focusin", preview);
     return {
       group, read,
       dispose() {
-        group.removeEventListener("pointerover", preview);
+        group.removeEventListener("pointermove", preview);
         group.removeEventListener("pointerleave", read);
         group.removeEventListener("focusin", preview);
       },

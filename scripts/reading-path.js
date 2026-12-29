@@ -188,6 +188,32 @@ async page => {
         }
       }
 
+      if (width === 1280) {
+        // Test the same wheel stroke with and without the optional glide.
+        const start = async () => page.evaluate(() => {
+          const top = document.querySelector("#storage .entry").getBoundingClientRect().top;
+          window.scrollBy({ top: top - 100, behavior: "instant" });
+          return scrollY;
+        });
+        await page.mouse.move(32, 310);
+        const native = await start();
+        await page.mouse.wheel(0, 360);
+        await page.waitForFunction(y => Math.abs(scrollY - y - 360) <= 1, native, { timeout: 2000 });
+        await page.emulateMedia({ reducedMotion: "no-preference" });
+        const initial = await start();
+        await page.waitForTimeout(150);
+        await page.mouse.wheel(0, 360);
+        await page.waitForFunction(y => scrollY > y + 210, initial, { timeout: 2000 });
+        await page.waitForTimeout(250);
+        const distance = await page.evaluate(y => scrollY - y, initial);
+        check(distance > 220 && distance < 265, "Large wheel stroke should travel about two thirds");
+        const projects = page.locator("#storage .entry");
+        check(await projects.nth(2).getAttribute("data-view") !== null, "Skipped the third illustration");
+        await projects.nth(3).hover();
+        check(await projects.nth(3).getAttribute("data-view") !== null, "Mouse preview failed");
+        await page.emulateMedia({ reducedMotion: "reduce" });
+      }
+
       const topics = page.locator(".topic");
       const scale = page.locator("#projects .section-title .scale i");
       const checkTopics = async expected => {
