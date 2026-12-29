@@ -27,7 +27,14 @@ export function SiteHeader() {
       </nav>
       <div className="quick">
         <a className="github" href="https://github.com/pranay0703">GitHub</a>
-        <a href={siteConfig.links.find(link => link.label === "Email")!.href}>Email</a>
+        <a href={siteConfig.links.find(link => link.label === "Email")!.href} aria-label="Email">
+          <span>Email</span>
+          <svg className="envelope" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"
+            stroke="currentColor" strokeWidth="1.65" strokeLinejoin="round" fill="none">
+            <rect x="2" y="4.5" width="20" height="15" rx="2.5" />
+            <path d="m3 6 9 7 9-7" />
+          </svg>
+        </a>
       </div>
     </header>
   );

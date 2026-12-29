@@ -7,13 +7,17 @@ async page => {
   page.on("pageerror", error => failures.push(error.message));
   await page.emulateMedia({ reducedMotion: "reduce" });
   try {
-    for (const width of [320, 390, 768, 1280]) {
-      await page.setViewportSize({ width, height: 800 });
+    for (const [width, height] of [[320, 800], [393, 852], [430, 932], [768, 800], [1280, 800]]) {
+      await page.setViewportSize({ width, height });
       await page.goto(base);
       await page.reload();
       await page.waitForSelector(".mast [aria-current]");
       await page.evaluate(() => document.fonts.ready);
 
+      check(await page.evaluate(() => {
+        const end = document.querySelector(".foot").getBoundingClientRect().bottom + scrollY;
+        return Math.abs(end - document.documentElement.scrollHeight) <= 1;
+      }), "Extra space below the footer at " + width);
       const status = page.getByRole("img", { name: "Open to work" });
       const wordmark = await status.boundingBox();
       const name = await page.locator(".identity h1").boundingBox();
@@ -24,18 +28,35 @@ async page => {
       const playback = page.locator(".playback");
       check(!await playback.isVisible(), "Motion control visible with reduced motion");
       await page.emulateMedia({ reducedMotion: "no-preference" });
-      await page.locator(".selection").scrollIntoViewIfNeeded();
+      const figures = page.locator(".project .figure");
+      check(await figures.count() === 3, "Expected three full diagrams");
+      if (width <= 430) {
+        const graphic = await figures.first().boundingBox();
+        const caption = await page.locator(".pick p").first().boundingBox();
+        check(Math.abs(graphic.x - caption.x) < 1 && graphic.y + graphic.height <= caption.y && graphic.width >= width - 50,
+          "Keep the full figure above its caption at " + width);
+      }
+      await figures.first().evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
       await page.waitForSelector(".selection[data-running]");
       const moving = () => page.locator(".project .figure:visible").evaluateAll(drawings =>
         drawings.filter(el => el.getAnimations({ subtree: true }).some(animation =>
           animation.effect.getTiming().iterations === Infinity && animation.playState === "running"
         )).length
       );
-      check(await moving() === 3, "All three drawings must move");
+      const active = () => page.locator(".project .figure[data-visible]").count();
+      check(await moving() === (width > 940 ? 3 : await active()), "Unexpected animation count at " + width);
       await playback.press("Space");
       check(await moving() === 0, "Pause must stop all three drawings");
       await playback.press("Enter");
-      check(await moving() === 3, "Play must restart all three drawings");
+      check(await moving() > 0, "Play must restart the visible drawings");
+      for (const figure of await figures.all()) {
+        await figure.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+        await page.waitForFunction(el => el.hasAttribute("data-visible") &&
+          el.getAnimations({ subtree: true }).some(a =>
+            a.playState === "running" && a.effect.getTiming().iterations === Infinity
+          ), await figure.elementHandle(), { timeout: 2500 });
+        check(await moving() === (width > 940 ? 3 : await active()), "Offscreen drawing at " + width);
+      }
       await page.emulateMedia({ reducedMotion: "reduce" });
       check(await moving() === 0, "Motion preference change was ignored");
 

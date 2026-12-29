@@ -38,7 +38,9 @@ project list. The mobile drawing uses the same SVG as the desktop margin.
 
 The featured project links come from the catalog. The short captions and
 evidence links live in [catalog.tsx](src/components/sections/catalog.tsx).
-The three SVGs share an eight-second sequence in [figures.css](src/app/figures.css).
+On wide screens the three SVGs share an eight-second sequence in [figures.css](src/app/figures.css).
+On tablets each diagram sits beside its caption. On phones it takes the full column.
+Both narrower layouts start each demonstration independently when 40% of its figure enters the viewport.
 Pause restores the still diagrams. The sequence sleeps outside the viewport
 and stays off when the reader requests reduced motion. The diagram captions
 and project links work in every state.

@@ -25,10 +25,8 @@ export function StreamFigure() {
 
 // Each operand travels up its own branch. Keeping the same direction on both
 // paths lets one normalized stroke animation trace unequal lengths.
-function AdditionPaths({ compact = false }: { compact?: boolean }) {
-  const paths = compact
-    ? [["M20 70L38 46", "M56 70L38 46"], ["M38 46L56 20", "M92 70L56 20"]]
-    : [["M-44 72v-8l22-26", "M0 72v-8l-22-26"], ["M-22 38v-6L0 0", "M44 72v-8L0 0"]];
+function AdditionPaths() {
+  const paths = [["M-44 72v-8l22-26", "M0 72v-8l-22-26"], ["M-22 38v-6L0 0", "M44 72v-8L0 0"]];
   return (
     <g fill="none" stroke="currentColor" strokeLinecap="round">
       {paths.map((pair, i) => pair.map(d => (
@@ -99,58 +97,6 @@ export function IntervalFigure() {
       </g>
       <text x="42" y="120">162</text>
       <text x="278" y="120">416</text>
-    </svg>
-  );
-}
-
-// The phone drawings keep the operation visible without scaling a desktop label to 5px.
-export function SmallFigure({ id }: { id: string }) {
-  if (id === "vstreamcheck") {
-    return (
-      <svg className="figure stream compact" viewBox="0 0 112 100" aria-hidden="true">
-        <path d="M13 30v-4h55v4M84 63v10" stroke="currentColor" fill="none" />
-        {["a","b","×"].map((label,i) => (
-          <g key={label} transform={`translate(${14+i*29} 36)`}>
-            <g className="byte">
-              <rect width="25" height="28" rx="4" stroke="currentColor" fill={i===2 ? "none" : "currentColor"}/>
-              {i === 2 && <rect className="fault" width="25" height="28" rx="4" stroke="currentColor" strokeWidth="2" opacity="0" fill="none" />}
-              <text x="12.5" y="18" fill={i===2 ? "currentColor" : "white"}>{label}</text>
-            </g>
-          </g>
-        ))}
-        <text x="41" y="20">2 bytes</text>
-        <text x="84" y="86">error</text>
-      </svg>
-    );
-  }
-  if (id === "roundpanel") {
-    return (
-      <svg className="figure tree compact" viewBox="0 0 112 100" aria-hidden="true">
-        <AdditionPaths compact />
-        {[[56,20],[38,46]].map(([x,y]) =>
-          <g key={x} transform={`translate(${x} ${y})`}>
-            <circle className={y===20 ? "total" : "sum"} r="10" fill="currentColor"/>
-            <path d="M-5 0H5M0-5V5" stroke="white" strokeWidth="1.6"/>
-          </g>)}
-        {["a","b","c"].map((v,i) => <text key={v} x={20+36*i} y="85">{v}</text>)}
-      </svg>
-    );
-  }
-  const x = 16 + (298 - 162) * 80 / (416 - 162);
-  return (
-    <svg className="figure range compact" viewBox="0 0 112 100" aria-hidden="true">
-      <g stroke="currentColor">
-        <path d="M16 56H96" strokeWidth="8" opacity=".22"/>
-        <path d="M16 47V65M96 47V65M16 56H96" strokeWidth="1.5"/>
-      </g>
-      <Sweep left={16} right={96} y={56} observed={x} />
-      <g>
-        <text x={x} y="26">298</text>
-        <path d={`M${x} 32V56`} stroke="currentColor" strokeDasharray="3 3"/>
-        <circle className="echo" cx={x} cy="56" r="6" fill="none" stroke="currentColor" opacity="0" />
-        <circle cx={x} cy="56" r="6" fill="currentColor" stroke="var(--paper)" strokeWidth="2" />
-      </g>
-      <text x="16" y="81">162</text><text x="96" y="81">416</text>
     </svg>
   );
 }

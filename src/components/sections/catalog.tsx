@@ -1,7 +1,7 @@
 import { Scale } from "./scale";
 import { groups, lab, profile, projectIndex, projects } from "@/data/github";
 import { hackathon, resumeProjects } from "@/data/resume";
-import { IntervalFigure, StreamFigure, TreeFigure, SmallFigure } from "./figures";
+import { IntervalFigure, StreamFigure, TreeFigure } from "./figures";
 import { Reading } from "./reading";
 import { Sketch } from "./sketches";
 import { TopicMark } from "./topic-mark";
@@ -53,7 +53,6 @@ export function Highlights({ standalone }: SectionProps) {
             <article className="pick" id={id} key={id}>
               <a className="project" href={project.href} aria-label={`${title} on GitHub, ${id}`}>
                 <Figure />
-                <SmallFigure id={id} />
                 <h3>{title}</h3>
               </a>
               <p>{story}</p>

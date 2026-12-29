@@ -4,21 +4,27 @@ export function bindFigures() {
   const selection = control?.closest<HTMLElement>(".selection");
   if (!selection || !control) return () => {};
 
-  let inView = false;
+  const visible = new Set<Element>();
   let paused = false;
   function sync() {
-    selection!.toggleAttribute("data-running", inView && !document.hidden && !paused);
+    selection!.toggleAttribute("data-running", visible.size > 0 && !document.hidden && !paused);
   }
   function toggle() {
     paused = !paused;
     control!.toggleAttribute("data-paused", paused);
     sync();
   }
-  const observer = new IntersectionObserver(([entry]) => {
-    inView = entry.isIntersecting;
+  // Stacked illustrations start their own demonstration as they enter the reading area.
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      const shown = entry.intersectionRatio >= .4;
+      entry.target.toggleAttribute("data-visible", shown);
+      if (shown) visible.add(entry.target);
+      else visible.delete(entry.target);
+    }
     sync();
-  });
-  observer.observe(selection);
+  }, { threshold: .4 });
+  selection.querySelectorAll(".project .figure").forEach(figure => observer.observe(figure));
   control.addEventListener("click", toggle);
   document.addEventListener("visibilitychange", sync);
   return () => {

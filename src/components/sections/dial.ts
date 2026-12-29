@@ -254,7 +254,13 @@ export function bindDial() {
     viewport.scrollTop = offsetFor(saved);
     render();
   };
-  const observer = new ResizeObserver(measure);
+  // A font swap can resize the rows and the surrounding document together.
+  // Measure on the next frame so the navigation observer sees settled geometry.
+  let resizeFrame = 0;
+  const observer = new ResizeObserver(() => {
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(measure);
+  });
   observer.observe(list);
   measure();
   // A fragment below the list may have scrolled against the full HTML list
@@ -305,6 +311,7 @@ export function bindDial() {
   return () => {
     events.abort();
     cancelAnimationFrame(anchor);
+    cancelAnimationFrame(resizeFrame);
     observer.disconnect();
     clearTimeout(pageTimer);
     releasePage();

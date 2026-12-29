@@ -7,8 +7,14 @@
   .selection { --state: paused; }
   .selection[data-running] { --state: running; }
   .selection:not(:has([data-paused])) :is(.scale i,.byte,.fault,.trace,.sum,.total,.sweep,.echo) {
-    animation: var(--sequence) 8s var(--pace,var(--ease)) var(--start,0s) infinite;
+    animation: var(--sequence) 8s var(--pace,var(--ease)) calc(var(--start,0s) - var(--skip,0s)) infinite;
     animation-play-state: var(--state);
+  }
+  @media (max-width: 940px) {
+    /* Start each explanation about a quarter second in, including when scrolling back up. */
+    .selection:not(:has([data-paused])) .figure:not([data-visible]) * { animation: none; }
+    .tree { --skip: 1.85s; }
+    .range { --skip: 4.15s; }
   }
   .playback i {
     --sequence: tick;
