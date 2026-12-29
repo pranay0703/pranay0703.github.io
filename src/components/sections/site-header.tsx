@@ -43,7 +43,13 @@ export function SiteHeader() {
 export function SiteFooter() {
   return (
     <footer className="foot">
-      <a href="#home">Back to top</a>
+      <a href="#home" aria-label="Back to top">
+        <span>Back to top</span>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none"
+          stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M10 17V3M4 9l6-6 6 6" />
+        </svg>
+      </a>
     </footer>
   );
 }

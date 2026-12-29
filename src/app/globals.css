@@ -544,13 +544,13 @@ a.entry:focus-visible h3 { text-decoration: underline; text-underline-offset: .2
   a.entry:hover h3 { text-decoration: underline; text-underline-offset: .22em; }
 }
 .sources, .reach { border-top: 1px solid var(--rule); font-size: 1rem; padding-top: 14px; }
-.proof, .sources a, .reach a, .profile a, .foot a {
+.proof, .sources a, .reach a, .profile a {
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb,currentColor 45%,white);
   text-underline-offset: .28em;
 }
 .action[hidden] { display: none; }
-:is(.proof,.sources a,.reach a,.foot a,.profile a):is(:hover,:focus-visible) { text-decoration-color: currentColor; }
+:is(.proof,.sources a,.reach a,.profile a):is(:hover,:focus-visible) { text-decoration-color: currentColor; }
 .sources, .reach a { font-weight: 510; color: var(--link); }
 .sources { gap: 0 20px; padding-top: 8px; }
 .sources a, .reach a { padding: 10px 0; min-height: 44px; }
@@ -580,7 +580,25 @@ a.entry:focus-visible h3 { text-decoration: underline; text-underline-offset: .2
 .background[open] summary span { visibility: hidden; }
 .reach { justify-content: space-between; gap: 0 24px; }
 .reach > div { width: 100%; justify-content: space-between; gap: 0 20px; }
-.foot { margin-top: 24px; border-top: 1px solid var(--rule); padding: 12px 0 22px; justify-content: end; }
+.foot { justify-content: end; margin-top: 16px; padding-bottom: max(32px, env(safe-area-inset-bottom)); }
+.foot a { min-width: 44px; justify-content: center; gap: 8px; font-size: .9375rem; }
+.foot svg { transition: transform 180ms var(--ease); }
+.foot a:is(:hover, :focus-visible) svg { transform: translateY(-2px); }
+
+/* Use the margin beside the final row only when the sheet has room on both sides. */
+@media screen and (min-width: 1240px) {
+  .foot {
+    container-type: inline-size;
+    width: min(50vw - 50%, 296px);
+    margin-inline-start: 100%;
+    margin-top: -44px;
+    justify-content: center;
+  }
+  @container (width < calc(6.5rem + 56px)) {
+    .foot a span { display: none; }
+    .foot svg { width: 20px; height: 20px; }
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
     details::details-content {
@@ -636,7 +654,6 @@ a.entry:focus-visible h3 { text-decoration: underline; text-underline-offset: .2
   .background[open] summary span { display: none; }
   .reach, .reach > div { gap: 8px 16px; }
   .reach > div { max-width: 100%; }
-  .foot { margin-top: 22px; }
 }
 /* Keep one complete, labelled figure per project at every size.
    A spread becomes facing text and art on tablets, then a single column. */
